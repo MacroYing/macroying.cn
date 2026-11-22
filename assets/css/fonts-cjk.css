@@ -1,0 +1,14 @@
+/* ==========================================================================
+   更纱黑体 SC 分包样式（占位）
+
+   本文件由 tools/build_font_chunks.py 生成并整体覆盖，请勿手工编辑。
+
+   在本地执行一次：
+
+       pip install fonttools brotli
+       python tools/build_font_chunks.py
+
+   之后上传 assets/fonts/ 下新增的 sarasa-gothic-sc-<字重>-<NN>.woff2 以及
+   本文件，中文字体就会按 unicode-range 分包按需加载。在本文件为空时，
+   fonts.css 里的整包声明会继续作为兜底生效。
+   ========================================================================== */

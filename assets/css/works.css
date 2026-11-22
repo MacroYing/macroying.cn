@@ -1,0 +1,515 @@
+/* ==========================================================================
+   Works section — work widgets + expanding project window
+   Owner: works teammate. Scoped to .home-works / .work-modal-layer.
+   ========================================================================== */
+
+/* ---------- Section head ---------- */
+
+.works-head {
+  margin-bottom: clamp(26px, 3.6vw, 44px);
+}
+
+/* Fallback layout for the shared dot-matrix title glyph. Zero-specificity
+   :where() so the dotmatrix teammate's own styles always win once active. */
+:where(.home-works .title-dot) {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 10px;
+  vertical-align: middle;
+}
+
+:where(.home-works .title-dot canvas) {
+  display: block;
+}
+
+/* ---------- Widget grid ---------- */
+
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 28px);
+  align-items: stretch;
+}
+
+/* ---------- Work widget ---------- */
+
+.work-card {
+  /* R = widget radius, inset = distance from the widget edge to the image.
+     The image radius is exactly R - inset (strictly concentric corners). */
+  --work-card-radius: 26px;
+  --work-card-pad: 9px; /* padding (9) + 1px border = 10px inset */
+  --work-card-inset: 10px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--work-card-pad);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--work-card-radius);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out),
+    border-color 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+
+.work-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.work-card:active {
+  transform: translateY(-1px) scale(0.995);
+  transition-duration: 0.16s;
+}
+
+.work-card:focus-visible {
+  border-radius: var(--work-card-radius);
+  outline-offset: 4px;
+}
+
+.work-card__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 1200 / 697;
+  overflow: hidden;
+  border-radius: calc(var(--work-card-radius) - var(--work-card-inset));
+  background: var(--bg-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+  isolation: isolate;
+}
+
+.work-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.8s var(--ease-out);
+}
+
+.work-card:hover .work-card__img {
+  transform: scale(1.04);
+}
+
+.work-card__cue {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  transition: opacity 0.4s var(--ease), transform 0.5s var(--ease-spring),
+    background-color 0.3s var(--ease);
+}
+
+.work-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 10px 10px;
+}
+
+.work-card__name {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+.work-card__text {
+  display: block;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.work-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.work-card__nature {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-card__cue {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+
+  .work-card:hover .work-card__cue,
+  .work-card:focus-visible .work-card__cue {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Coming-soon widget ---------- */
+
+.work-card__frame--soon {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 44%, var(--accent-soft), transparent 64%),
+    var(--surface-2);
+}
+
+.work-card__frame--soon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1.2px);
+  background-size: 15px 15px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 74% 82% at 50% 50%, black 10%, transparent 76%);
+  mask-image: radial-gradient(ellipse 74% 82% at 50% 50%, black 10%, transparent 76%);
+  opacity: 0.85;
+  transition: opacity 0.6s var(--ease);
+}
+
+.work-card--soon:hover .work-card__frame--soon::before {
+  opacity: 1;
+}
+
+.soon-art {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+.soon-art__dots {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.soon-art__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0.3;
+  animation: works-soon-pulse 2.4s var(--ease) infinite;
+}
+
+.soon-art__dots i:nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.soon-art__dots i:nth-child(3) {
+  animation-delay: 0.44s;
+}
+
+.soon-art__label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@keyframes works-soon-pulse {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soon-art__dots i {
+    animation: none;
+    opacity: 0.55;
+  }
+}
+
+/* ---------- Project window ---------- */
+
+.work-modal-layer {
+  --work-window-radius: 28px;
+  --work-layer-pad: clamp(16px, 4vw, 40px);
+  position: fixed;
+  inset: 0;
+  z-index: 380;
+  display: grid;
+  place-items: center;
+  padding: var(--work-layer-pad);
+  isolation: isolate;
+}
+
+/* Backdrop: tint faded in with background-color (opacity on a backdrop-filter
+   element kills the blur in Chromium); the veil is a hair lighter and eases in
+   over a longer beat so the page dims smoothly instead of snapping dark. */
+.work-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 48%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .work-modal__backdrop {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+  }
+}
+
+.work-window {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
+  width: min(1040px, 100%);
+  height: min(600px, calc(100svh - var(--work-layer-pad) * 2));
+  border: 1px solid var(--glass-line);
+  border-radius: var(--work-window-radius);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  backdrop-filter: blur(32px) saturate(160%);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .work-window {
+    background: var(--surface);
+  }
+}
+
+.work-window__media {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-soft);
+  border-radius: calc(var(--work-window-radius) - 1px) 0 0
+    calc(var(--work-window-radius) - 1px);
+}
+
+.work-window__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.work-window__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(20px, 2.6vw, 34px);
+  min-width: 0;
+  padding: clamp(26px, 3.2vw, 44px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+}
+
+.work-window__head {
+  padding-right: 36px;
+}
+
+.work-window__title {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.work-window__desc {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.work-window__desc p + p {
+  margin-top: 6px;
+}
+
+.work-window__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: auto;
+}
+
+.work-window__btn {
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 18px;
+  font-size: 14.5px;
+  overflow: hidden;
+}
+
+.work-window__jump {
+  display: inline-flex;
+  align-items: center;
+  color: var(--faint);
+  transition: transform 0.35s var(--ease-spring), color 0.3s var(--ease);
+}
+
+.work-window__btn:hover .work-window__jump {
+  transform: translate(2px, -2px);
+  color: var(--text);
+}
+
+.work-window__btn--soon {
+  --btn-bg: transparent;
+  --btn-fg: var(--muted);
+  border-color: var(--line);
+}
+
+.work-window__btn--soon:hover {
+  --btn-bg: var(--fill);
+}
+
+.work-window__soon {
+  padding-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+
+.work-window__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  transition: transform var(--dur-2) var(--ease-spring),
+    background-color var(--dur-2) var(--ease);
+}
+
+.work-window__close:hover {
+  transform: scale(1.08);
+  background: var(--surface-2);
+}
+
+.work-window__close:active {
+  transform: scale(0.94);
+}
+
+/* Lock page scroll while a window is open (compensates for the scrollbar). */
+body.works-modal-open {
+  overflow: hidden;
+  padding-right: var(--works-scrollbar, 0px);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 760px) {
+  .works-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-card {
+    --work-card-radius: 24px;
+  }
+
+  .work-card__body {
+    padding: 14px 8px 8px;
+  }
+
+  .work-card__name {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .work-window {
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100%);
+    height: auto;
+    max-height: calc(100svh - var(--work-layer-pad) * 2);
+    overflow-y: auto;
+  }
+
+  .work-window__media {
+    flex: none;
+    height: clamp(200px, 34svh, 300px);
+    border-radius: calc(var(--work-window-radius) - 1px)
+      calc(var(--work-window-radius) - 1px) 0 0;
+  }
+
+  .work-window__content {
+    overflow: visible;
+    padding: clamp(22px, 5vw, 30px);
+  }
+
+  .work-window__head {
+    padding-right: 44px;
+  }
+
+  .work-window__close {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+@media (max-width: 440px) {
+  .work-window__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-window__btn {
+    padding: 0 16px;
+  }
+}

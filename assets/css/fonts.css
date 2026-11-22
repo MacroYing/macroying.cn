@@ -1,0 +1,67 @@
+/* ==========================================================================
+   MacroYing Site — Webfonts
+   Montserrat (SIL OFL 1.1) · Sarasa Gothic SC (SIL OFL 1.1)
+   JetBrains Mono (SIL OFL 1.1) — all self-hosted for mainland China access.
+   ========================================================================== */
+
+/* 中文字体分包：生成文件，按 unicode-range 拆分，浏览器只下载页面真正用到
+   的分包。@import 必须写在所有规则之前 —— 分包声明由此排在下方整包声明
+   之前，从而优先命中；分包缺失时自动回退到下方整包。 */
+@import url("fonts-cjk.css");
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("../fonts/montserrat-latin-wght.woff2") format("woff2-variations"),
+       url("../fonts/montserrat-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin-wght.woff2") format("woff2-variations"),
+       url("../fonts/jetbrains-mono-latin-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Sarasa Gothic SC — 兜底整包，仅在分包（assets/css/fonts-cjk.css）缺失或
+   某个字符没有被任何分包覆盖时才被下载。分包全部就位后可以删掉这一段与
+   assets/fonts/sarasa-gothic-sc-<字重>.woff2 这几个文件。
+   font-display: block keeps system CJK fonts (e.g. SimSun) from flashing in. */
+@font-face {
+  font-family: "Sarasa Gothic SC";
+  src: url("../fonts/sarasa-gothic-sc-300.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Sarasa Gothic SC";
+  src: url("../fonts/sarasa-gothic-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Sarasa Gothic SC";
+  src: url("../fonts/sarasa-gothic-sc-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Sarasa Gothic SC";
+  src: url("../fonts/sarasa-gothic-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}

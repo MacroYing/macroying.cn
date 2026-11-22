@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Toast — frosted notification above the bottom dock
+   ========================================================================== */
+
+.toast-layer {
+  position: fixed;
+  left: 50%;
+  bottom: var(--toast-bottom, 28px);
+  z-index: 980;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 10px;
+  width: min(440px, calc(100vw - 32px));
+  pointer-events: none;
+  transition: bottom 0.5s var(--ease);
+}
+
+body.has-dock .toast-layer {
+  --toast-bottom: 118px;
+}
+
+.toast {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px 18px;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  overflow: hidden;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition: opacity 0.4s var(--ease), transform 0.5s var(--ease-spring);
+  will-change: transform, opacity;
+}
+
+.toast.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.toast.is-out {
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+}
+
+.toast__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+
+.toast__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.toast__msg {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.toast__msg .logo-font {
+  font-weight: 600;
+}
+
+.toast__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--line);
+}
+
+.toast__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+  transform-origin: center;
+  animation: toast-countdown var(--toast-duration, 5s) linear forwards;
+}
+
+.toast.is-out .toast__bar::after {
+  animation-play-state: paused;
+}
+
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 540px) {
+  .toast {
+    border-radius: 16px;
+    padding: 12px 14px 16px;
+  }
+  .toast__msg {
+    font-size: 13px;
+  }
+}

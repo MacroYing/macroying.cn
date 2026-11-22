@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Home hero — full-viewport dot-matrix stage
+   Owner: dotmatrix teammate.
+   ========================================================================== */
+
+.home-hero {
+  overflow: hidden;
+  background: radial-gradient(120% 92% at 50% 42%, var(--bg-soft) 0%, var(--bg) 62%);
+}
+
+#hero-mount {
+  position: absolute;
+  inset: 0;
+}
+
+.hero {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  touch-action: manipulation;
+}
+
+/* ---------- Bottom caption ---------- */
+
+.hero__hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(190px, 22vh, 232px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+  animation: hero-hint-in 0.9s var(--ease-out) 0.5s both;
+}
+
+.hero__hint-glyph {
+  flex: none;
+  width: 20px;
+  height: 28px;
+  animation: hero-mouse 2.8s var(--ease) infinite;
+}
+
+/* Let clicks on the caption text be swallowed (they must not spawn sprites),
+   while the rest of the caption stays transparent to the pointer. */
+.hero__hint-text {
+  pointer-events: auto;
+}
+
+@keyframes hero-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes hero-mouse {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__hint {
+    bottom: clamp(178px, 22vh, 210px);
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+}
+
+/* Keep the caption clear of the fixed dock on very short viewports. */
+@media (max-height: 700px) {
+  .hero__hint {
+    bottom: 132px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__hint,
+  .hero__hint-glyph {
+    animation: none;
+  }
+}

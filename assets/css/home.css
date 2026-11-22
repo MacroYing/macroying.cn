@@ -1,0 +1,106 @@
+/* Page-level home layout + outro section. Section-specific styles live in
+   hero.css / dock.css / profile.css / works.css / wall.css. */
+
+.home-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+}
+
+.home-profile,
+.home-works,
+.home-wall {
+  padding-block: clamp(64px, 8vw, 112px);
+}
+
+.home-wall {
+  padding-bottom: clamp(48px, 6vw, 80px);
+}
+
+/* ---------- Outro ---------- */
+
+.home-outro {
+  padding-block: clamp(80px, 10vw, 150px) clamp(48px, 6vw, 90px);
+  text-align: center;
+}
+
+.outro-display {
+  font-family: var(--font-logo);
+  font-size: clamp(40px, 7.4vw, 104px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  color: var(--text-strong);
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.outro-card {
+  position: relative;
+  width: min(560px, 100%);
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 38px);
+  text-align: left;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.outro-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(140deg, #000, transparent 62%);
+  mask-image: linear-gradient(140deg, #000, transparent 62%);
+  pointer-events: none;
+}
+
+.outro-card > * {
+  position: relative;
+}
+
+.outro-card__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 10px;
+}
+
+.outro-card__title {
+  font-size: clamp(19px, 2.2vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+
+.outro-card__text {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.outro-card__text + .outro-card__text {
+  margin-top: 12px;
+}
+
+.outro-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.outro-card__tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--faint);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+}

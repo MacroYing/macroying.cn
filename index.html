@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>只送大脑。 - I'm MacroYing</title>
+  <meta name="description" content="MacroYing 的个人小站：只送大脑。高中生、理科生、界面设计与 AI 爱好者。">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="只送大脑。 - I'm MacroYing">
+  <meta property="og:description" content="MacroYing 的个人小站：只送大脑。">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+  <!-- 中文字体分包的第 00 包（最常用字），其余分包由浏览器按用字按需下载 -->
+  <link rel="preload" href="assets/fonts/sarasa-gothic-sc-400-00.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="assets/fonts/sarasa-gothic-sc-700-00.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="assets/fonts/montserrat-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="assets/img/avatar.jpg" as="image">
+
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/nav.css">
+  <link rel="stylesheet" href="assets/css/footer.css">
+  <link rel="stylesheet" href="assets/css/toast.css">
+  <link rel="stylesheet" href="assets/css/cursor.css">
+  <link rel="stylesheet" href="assets/css/terminal.css">
+  <link rel="stylesheet" href="assets/css/dotmatrix.css">
+  <link rel="stylesheet" href="assets/css/donate.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/hero.css">
+  <link rel="stylesheet" href="assets/css/dock.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+  <link rel="stylesheet" href="assets/css/works.css">
+  <link rel="stylesheet" href="assets/css/wall.css">
+
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("ms.theme");
+        var mode = stored === "light" || stored === "dark"
+          ? stored
+          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = mode;
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body data-page="home">
+  <main class="page-shell" id="main">
+    <section class="home-hero" id="intro" data-section="Intro" aria-label="首页点阵屏">
+      <div id="hero-mount"></div>
+    </section>
+
+    <section class="section home-profile" id="profile" data-section="个人资料" aria-label="个人资料">
+      <div class="container" id="profile-mount"></div>
+    </section>
+
+    <section class="section home-works" id="works" data-section="作品集" aria-label="作品集">
+      <div class="container" id="works-mount"></div>
+    </section>
+
+    <section class="section home-wall" id="wall" data-section="留言墙" aria-label="留言墙">
+      <div class="container" id="wall-mount"></div>
+    </section>
+
+    <section class="section home-outro" id="outro" data-section="Outro" aria-label="结尾">
+      <div class="container">
+        <p class="outro-display logo-font">Send cerebra only.</p>
+        <div class="outro-card">
+          <p class="outro-card__eyebrow">出处</p>
+          <h2 class="outro-card__title">刘慈欣《三体II · 死神永生》</h2>
+          <p class="outro-card__text">
+            云天明只剩一颗大脑，被送入无边的宇宙。听起来很悲壮，但换个角度想：
+            一个人最舍不得丢下的，其实也就是脑子里那点念头。
+          </p>
+          <p class="outro-card__text">
+            所以这个站点只送大脑——身体留在课桌前，好奇心先出发。愿你也能把自己
+            最珍贵的那部分，送到很远的地方。
+          </p>
+          <div class="outro-card__foot">
+            <span class="outro-card__tag"># 只送大脑</span>
+            <span class="outro-card__tag"># Send cerebra only.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="assets/js/boot.js"></script>
+
+
+</body></html>

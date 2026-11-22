@@ -1,0 +1,525 @@
+/* ==========================================================================
+   Home — profile section (个人资料)
+   Photo carousel, tag rows + tag explanation dialog, self-introduction.
+   Owner: content teammate.
+   ========================================================================== */
+
+/* Section title dot (styles come from dotmatrix.css; only alignment here). */
+.profile-head .title-dot {
+  margin-left: 14px;
+  vertical-align: middle;
+}
+
+/* ---------- Photo carousel ---------- */
+
+.photo-carousel {
+  position: relative;
+}
+
+/*
+ * The stage owns the card width, so the sizer (in flow) gives the stage its
+ * height while the cards themselves are absolutely centred and fanned out.
+ */
+.photo-stage {
+  --card-w: clamp(260px, 31.5%, 340px);
+  position: relative;
+  padding-block: 26px 34px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+
+.photo-stage:focus-visible {
+  outline-offset: 6px;
+}
+
+.profile-showcase.is-dragging .photo-stage {
+  cursor: grabbing;
+}
+
+/* A faint dot lattice behind the deck, echoing the site's dot-matrix motif. */
+.photo-stage::before {
+  content: "";
+  position: absolute;
+  inset: 8% 2%;
+  background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  opacity: 0.45;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 12%, transparent 74%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 12%, transparent 74%);
+  pointer-events: none;
+}
+
+.photo-sizer {
+  width: var(--card-w);
+  aspect-ratio: 4 / 5;
+  margin-inline: auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/*
+ * Photo frame: a light print border, rounded corners, soft shadow. The image
+ * radius is frame radius minus the frame padding, so the two arcs stay
+ * concentric at both breakpoints.
+ */
+.photo-card {
+  --frame-pad: 10px;
+  --frame-radius: 24px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-w);
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  padding: var(--frame-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--frame-radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.62s var(--ease-spring), opacity 0.44s var(--ease),
+    box-shadow 0.4s var(--ease), border-color 0.3s var(--ease);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.photo-card.is-active {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-md);
+}
+
+/*
+ * The frame is a physical print in both themes (refer2): in dark mode keep a
+ * light paper edge so the photos still read as prints pinned on a dark page.
+ */
+html[data-theme="dark"] .photo-card {
+  border-color: var(--bg-soft);
+  background: var(--text-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .photo-card.is-active {
+  border-color: var(--bg-soft);
+  box-shadow: 0 0 0 1px var(--bg-soft), 0 26px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* Keep the finger/pointer glued to the cards while dragging. */
+.is-dragging .photo-card {
+  transition: none;
+}
+
+.photo-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--frame-radius) - var(--frame-pad));
+  background: var(--bg-soft);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ---------- Prev / next ---------- */
+
+.photo-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-translucent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease),
+    transform 0.32s var(--ease-spring);
+}
+
+.photo-nav--prev {
+  left: clamp(0px, 1.4vw, 20px);
+}
+
+.photo-nav--next {
+  right: clamp(0px, 1.4vw, 20px);
+}
+
+.photo-nav:hover {
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  transform: scale(1.06);
+}
+
+.photo-nav:active {
+  transform: scale(0.94);
+}
+
+.photo-nav svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Caption ---------- */
+
+.photo-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  max-width: 760px;
+  min-height: 1.7em;
+  margin: clamp(16px, 2vw, 22px) auto 0;
+  padding-inline: 8px;
+  text-align: center;
+  font-size: clamp(14.5px, 1.15vw, 16px);
+  line-height: 1.7;
+}
+
+.photo-caption__desc {
+  font-weight: 700;
+  color: var(--text-strong);
+  letter-spacing: 0.01em;
+}
+
+.photo-caption__sep {
+  color: var(--faint);
+}
+
+.photo-caption__time {
+  font-weight: 300;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Tags ---------- */
+
+.profile-tags {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(38px, 5.4vw, 64px);
+}
+
+.profile-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease),
+    border-color 0.3s var(--ease), transform 0.32s var(--ease-spring),
+    box-shadow 0.3s var(--ease);
+}
+
+.profile-tag:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .profile-tag:hover {
+    background: var(--text-strong);
+    border-color: var(--text-strong);
+    color: var(--bg);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+/* ---------- Intro ---------- */
+
+.profile-intro {
+  max-width: 720px;
+  margin: clamp(52px, 7vw, 88px) auto 0;
+  text-align: center;
+}
+
+.profile-intro__display {
+  font-family: var(--font-logo);
+  font-size: clamp(24px, 3.1vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  color: var(--text-strong);
+}
+
+.profile-intro__lines {
+  margin-top: clamp(18px, 2.4vw, 26px);
+  color: var(--muted);
+  font-size: clamp(16px, 1.5vw, 17.5px);
+  line-height: 2.05;
+  letter-spacing: 0.01em;
+}
+
+.profile-intro__line + .profile-intro__line {
+  margin-top: 4px;
+}
+
+.profile-intro__line strong {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+/* Only one of the two intro blocks is shown, picked purely by CSS. */
+.profile-intro__lines--narrow {
+  display: none;
+}
+
+/* ---------- Tag explanation dialog ---------- */
+
+.profile-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 32px);
+}
+
+.profile-modal[hidden] {
+  display: none;
+}
+
+/* Tint by background-color (not opacity): opacity on the blurred element would
+   drop the backdrop blur entirely in Chromium. */
+.profile-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  transition: background-color 0.44s var(--ease);
+}
+
+.profile-modal.is-open .profile-modal__backdrop {
+  background: color-mix(in srgb, var(--bg) 54%, transparent);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .profile-modal.is-open .profile-modal__backdrop {
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+  }
+}
+
+/*
+ * Frosted-glass panel: translucent surface + backdrop blur, so the carousel
+ * stays a soft hint behind the explanation.
+ */
+.profile-modal__panel {
+  position: relative;
+  width: min(430px, 100%);
+  padding: clamp(22px, 3.2vw, 32px);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-xl);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(18px) scale(0.96);
+  transition: opacity 0.32s var(--ease), transform 0.5s var(--ease-spring);
+}
+
+.profile-modal.is-open .profile-modal__panel {
+  opacity: 1;
+  transform: none;
+}
+
+.profile-modal__panel:focus {
+  outline: none;
+}
+
+.profile-modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.profile-modal__heading {
+  min-width: 0;
+}
+
+.profile-modal__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.profile-modal__title {
+  margin-top: 8px;
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-strong);
+}
+
+.profile-modal__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--muted);
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease),
+    transform 0.3s var(--ease-spring);
+}
+
+.profile-modal__close:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+  transform: scale(1.06);
+}
+
+.profile-modal__body {
+  margin-top: clamp(18px, 2.6vw, 24px);
+  font-size: 15.5px;
+  line-height: 1.95;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.profile-modal__foot {
+  margin-top: clamp(20px, 2.8vw, 26px);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 719px) {
+  .profile-head .title-dot {
+    margin-left: 10px;
+  }
+
+  .photo-stage {
+    --card-w: min(74%, 300px);
+    padding-block: 18px 26px;
+  }
+
+  .photo-nav {
+    top: calc(50% - 20px);
+    width: 40px;
+    height: 40px;
+    margin-top: 0;
+  }
+
+  .photo-nav svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Phones: description on one line, date on the next, no separator. */
+  .photo-caption {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 4.4em;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .photo-caption__sep {
+    display: none;
+  }
+
+  .profile-tags {
+    gap: 8px;
+    margin-top: clamp(30px, 7vw, 42px);
+  }
+
+  .profile-tag-row {
+    gap: 8px;
+  }
+
+  .profile-tag {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 11px;
+    font-size: 13.5px;
+  }
+
+  .profile-intro {
+    margin-top: clamp(40px, 10vw, 58px);
+  }
+
+  .profile-intro__lines {
+    font-size: 16px;
+    line-height: 2;
+  }
+
+  .profile-intro__lines--wide {
+    display: none;
+  }
+
+  .profile-intro__lines--narrow {
+    display: block;
+    line-height: 1.95;
+  }
+
+  .profile-intro__line + .profile-intro__line {
+    margin-top: 0;
+  }
+
+  .profile-modal {
+    padding: 16px;
+  }
+
+  .profile-modal__panel {
+    border-radius: var(--radius-lg);
+  }
+
+  .profile-modal__title {
+    font-size: 24px;
+  }
+
+  .profile-modal__body {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+}

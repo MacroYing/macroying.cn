@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Dot-matrix screens — shared canvas helpers, title dots, footer strip
+   Owner: dotmatrix teammate. Generic enough for every page (hero, footer,
+   status page breathing dot, 404 screen).
+   ========================================================================== */
+
+/* ---------- Generic dot screen ---------- */
+
+.dot-screen {
+  position: relative;
+  overflow: hidden;
+  color: var(--dot-ink);
+}
+
+.dot-screen canvas,
+.dot-screen > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dot-screen--hero {
+  position: absolute;
+  inset: 0;
+}
+
+.dot-screen--round {
+  border-radius: 50%;
+}
+
+/* ---------- Title dots (section titles + status breathing dot) ---------- */
+
+.title-dot {
+  --title-dot-size: 28px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--title-dot-size);
+  height: var(--title-dot-size);
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--dot-ink);
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-2) var(--ease-spring),
+    border-color var(--dur-2) var(--ease),
+    background-color var(--dur-2) var(--ease);
+}
+
+.title-dot canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.title-dot:hover {
+  transform: scale(1.1);
+  border-color: var(--line-strong);
+  background: var(--fill-hover);
+}
+
+.title-dot:active {
+  transform: scale(0.92);
+}
+
+.title-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 540px) {
+  .title-dot {
+    --title-dot-size: 24px;
+  }
+}
+
+/* ---------- Footer strip (container is styled by footer.css) ---------- */
+
+.footer-dots canvas {
+  cursor: pointer;
+}
+
+/* ---------- Shared 404-ish dot screen used by status/404 pages ---------- */
+
+.dot-face {
+  --dot-face-size: 120px;
+  display: grid;
+  place-items: center;
+  width: var(--dot-face-size);
+  height: var(--dot-face-size);
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.dot-face canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-dot,
+  .title-dot:hover,
+  .title-dot:active {
+    transform: none;
+    transition: none;
+  }
+}

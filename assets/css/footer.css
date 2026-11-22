@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Site footer — dot-matrix strip, three link columns, copyright
+   ========================================================================== */
+
+.site-footer {
+  position: relative;
+  margin-top: clamp(32px, 5vw, 72px);
+  background: var(--footer-bg);
+  color: var(--footer-text);
+  border-top: 1px solid var(--line);
+  transition: background-color var(--dur-3) var(--ease), color var(--dur-3) var(--ease);
+}
+
+.footer-inner {
+  padding-block: clamp(28px, 4vw, 44px) 0;
+}
+
+.footer-dots {
+  position: relative;
+  height: 76px;
+  margin-bottom: 10px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.footer-dots canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.footer-motto {
+  text-align: center;
+  font-family: var(--font-logo);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--footer-text);
+  margin-bottom: clamp(36px, 5vw, 56px);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr 1fr;
+  gap: clamp(28px, 5vw, 64px);
+  padding-bottom: clamp(40px, 5vw, 60px);
+  border-bottom: 1px solid var(--line);
+}
+
+.footer-col-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
+
+.footer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.footer-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  transition: color var(--dur-2) var(--ease);
+  word-break: break-word;
+}
+
+.footer-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.42s var(--ease);
+}
+
+.footer-link:hover {
+  color: var(--footer-text);
+}
+
+.footer-link:hover::after,
+.footer-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.footer-link .icon-svg {
+  width: 17px;
+  height: 17px;
+  color: var(--faint);
+  transition: color var(--dur-2) var(--ease);
+}
+
+.footer-link:hover .icon-svg {
+  color: var(--footer-text);
+}
+
+.footer-link__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Donate entry point — folded into the 全站导航 list so it reads as one more
+   link. The click is handled by the global donate module via event delegation
+   on [data-donate]; this file only makes sure the button lines up like a link. */
+.footer-link--donate {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-block: 26px;
+  font-size: 13px;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.footer-uptime {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+.footer-uptime [data-run-days] {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.footer-copyright {
+  font-size: 13px;
+}
+
+.footer-bottom .logo-font {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+body[data-page="home"] .site-footer {
+  padding-bottom: 88px;
+}
+
+/* Pages where the floating dock is auto-mounted (status / about) also need
+   clearance for it above the footer's copyright line. */
+body.has-dock:not([data-page="home"]) .site-footer {
+  padding-bottom: 96px;
+}
+
+@media (max-width: 820px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 36px;
+  }
+  .footer-col:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 540px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-dots {
+    height: 64px;
+  }
+  body[data-page="home"] .site-footer {
+    padding-bottom: 104px;
+  }
+}

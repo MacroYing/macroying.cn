@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="referrer" content="no-referrer">
+	<meta name="viewport" content="width=device-width">
+	<title>MacroYing Site · 只送大脑。</title>
+	<link rel="stylesheet" href="https://registry.npmmirror.com/github-markdown-css/5.8.1/files/github-markdown.css">
+	<style>.markdown-body{margin:30px;}</style>
+</head>
+<body class="markdown-body"><h1>MacroYing Site · 只送大脑。</h1>
+<p>个人主页站点，版本 <strong>v0.3.1</strong>（构建日期 2026-11-20）。</p>
+<p>页面为原生 HTML + CSS + ES Modules，没有构建步骤、没有框架、没有外部 CDN；
+字体、图片、音频全部自托管，在中国大陆可直接访问。留言功能由单个 PHP 云函数
+<code>api/comment.php</code> 负责读写，其余内容都是静态文件。</p>
+<h2>目录结构</h2>
+<pre><code>.
+├─ index.html            首页（Intro / 个人资料 / 作品集 / 留言墙 / Outro）
+├─ status.html           站主状态
+├─ about.html            关于本站（版本信息、赞助、偏好设置、更新日志）
+├─ 404.html              独立 404 页面
+├─ api/
+│  └─ comment.php        留言云函数（GET 读取留言 / POST 追加留言）
+├─ data/
+│  ├─ comments.json      留言墙数据（Markdown 正文、留言者、日期、是否展示）
+│  └─ photos.json        照片墙数据（图片路径、说明、日期）
+├─ changelog.json        更新日志数据（新增 / 改动 / 优化 / 修复 四类标签）
+├─ assets/
+│  ├─ css/               设计令牌、基础样式、导航、页脚、各功能模块样式
+│  ├─ js/
+│  │  ├─ boot.js         全站启动入口（主题 → 导航/页脚 → 光标 → 终端 → 页面模块）
+│  │  ├─ core/           主题、音频、图标、Toast、点阵引擎、终端、光标、捐赠、Markdown
+│  │  ├─ home/           首页各区块模块与底部导航
+│  │  └─ pages/          各页面入口模块
+│  ├─ fonts/             自托管字体（Montserrat / Sarasa Gothic SC / JetBrains Mono）
+│  ├─ img/               优化后的图片、站点图标、赞助二维码、OG 图
+│  └─ audio/bgm.mp3      背景音乐
+├─ tools/                资源生成脚本（字体子集、图片压缩、图标、本地 QA），不上传
+├─ CONTRACT.md           团队开发约定与共享接口说明
+└─ UPLOAD.md             上传部署说明
+</code></pre>
+<h2>内容维护</h2>
+<h3>留言墙 <code>data/comments.json</code></h3>
+<pre><code class="language-json">{
+  &quot;comments&quot;: [
+    {
+      &quot;content&quot;: &quot;支持 **Markdown**，例如 **加粗**、`代码`、[链接](https://example.com)&quot;,
+      &quot;name&quot;: &quot;留言者&quot;,
+      &quot;is_displayed&quot;: true,
+      &quot;date&quot;: &quot;2026-11-14&quot;
+    }
+  ]
+}
+</code></pre>
+<ul>
+<li><code>is_displayed: false</code> 的留言不会出现在首页墙上，但仍会出现在「所有留言」窗口中。</li>
+<li>数组顺序即时间顺序：新留言由云函数追加在末尾，同一天的多条留言按追加先后排列。</li>
+<li>该文件由留言云函数自动写入，部署新版本时<strong>不要覆盖服务器上已有的 comments.json</strong>；
+文件不存在时首次提交会自动创建。</li>
+</ul>
+<h3>留言接口 <code>api/comment.php</code></h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td>返回 <code>{ &quot;comments&quot;: [ … ] }</code>，带 <code>Cache-Control: no-store</code>，供前端拉取最新留言</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td>请求体为 JSON（也接受表单）：<code>{ name, content, is_displayed }</code>，校验后追加并返回 <code>{ ok, comment, total }</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>名称上限 24 字、内容上限 800 字（<code>MAX_NAME</code> / <code>MAX_CONTENT</code>，与前端 <code>assets/js/home/wall.js</code>
+里的 <code>NAME_LIMIT</code> / <code>CONTENT_LIMIT</code> 保持一致）。</li>
+<li>需要 <code>data/</code> 目录对 PHP 进程可写，否则会返回「留言写入失败」。</li>
+<li>读取失败时前端会退回静态 <code>data/comments.json</code>，只读不写。</li>
+</ul>
+<h3>照片墙 <code>data/photos.json</code></h3>
+<pre><code class="language-json">{
+  &quot;photos&quot;: [
+    {
+      &quot;location&quot;: &quot;assets/img/photos/1.jpg&quot;,
+      &quot;description&quot;: &quot;照片说明&quot;,
+      &quot;date&quot;: &quot;2025-07-04&quot;
+    }
+  ]
+}
+</code></pre>
+<p>照片按 <code>date</code> 从早到晚排列，桌面端与移动端共用同一套左右滑动切换。</p>
+<h3>更新日志 <code>changelog.json</code></h3>
+<pre><code class="language-json">{
+  &quot;releases&quot;: [
+    {
+      &quot;version&quot;: &quot;0.3.1&quot;,
+      &quot;date&quot;: &quot;2026-11-20&quot;,
+      &quot;badge&quot;: &quot;最新版本&quot;,
+      &quot;summary&quot;: &quot;一句话概括本次更新&quot;,
+      &quot;changes&quot;: [
+        { &quot;type&quot;: &quot;新增&quot;, &quot;text&quot;: &quot;条目内容&quot; },
+        { &quot;type&quot;: &quot;修复&quot;, &quot;text&quot;: &quot;条目内容&quot; }
+      ]
+    }
+  ]
+}
+</code></pre>
+<p><code>type</code> 支持「新增 / 改动 / 优化 / 修复」，关于页会按类别着色展示。</p>
+<h2>本地预览</h2>
+<pre><code class="language-powershell"># 任选其一，在项目根目录启动静态服务器
+python -m http.server 8123
+# 或
+npx serve .
+</code></pre>
+<p>然后访问 <a href="http://127.0.0.1:8123/index.html">http://127.0.0.1:8123/index.html</a>。</p>
+<blockquote>
+<p>直接双击 <code>index.html</code> 以 <code>file://</code> 打开时，ES Modules 会被浏览器安全策略拦截，
+因此需要用任意静态服务器预览；部署到托管服务后不存在该问题。</p>
+<p>本地静态服务器不会执行 <code>api/comment.php</code>：页面仍能正常展示留言（退回读取
+<code>data/comments.json</code>），但「提交留言」会失败。需要调试提交时请部署到托管平台，
+或用 <code>php -S 127.0.0.1:8123</code> 启动带 PHP 的服务器。</p>
+</blockquote>
+<h2>修改内容</h2>
+<ul>
+<li><p><strong>导航栏 / 页脚</strong>：只在 <code>assets/js/core/components.js</code> 中维护，所有页面自动同步。</p>
+</li>
+<li><p><strong>版本号 / 构建日期</strong>：<code>assets/js/core/site.js</code>（关于页、终端 <code>version</code> 共用）；
+发版时同时更新 <code>changelog.json</code>、<code>VERSION.txt</code>，并把 HTML / JS 里的 <code>?v=</code> 版本参数
+统一改成新版本，避免浏览器继续使用缓存中的旧脚本。</p>
+</li>
+<li><p><strong>留言弹窗</strong>：结构、校验与提交逻辑在 <code>assets/js/home/wall.js</code>，样式在 <code>assets/css/wall.css</code>。</p>
+</li>
+<li><p><strong>修改中文文案后</strong>：需要重新生成中文字体子集，否则新增汉字会回退到系统中文字体：</p>
+<pre><code class="language-powershell">python tools/build_fonts.py
+</code></pre>
+</li>
+<li><p><strong>中文字体分包</strong>：<code>assets/css/fonts-cjk.css</code> 由 <code>tools/build_font_chunks.py</code> 生成，
+把同一份字集按站点用字频度拆成 12 个分包（<code>sarasa-gothic-sc-&lt;字重&gt;-&lt;NN&gt;.woff2</code>），
+浏览器只下载页面实际用到的包。更新过字集后需要重跑一次：</p>
+<pre><code class="language-powershell">pip install fonttools brotli
+python tools/build_font_chunks.py
+</code></pre>
+<p>它直接读取现有的 <code>assets/fonts/sarasa-gothic-sc-&lt;字重&gt;.woff2</code> 的 cmap 得到字集，
+不需要原始完整字体，拆分前后字形总量完全一致。<code>assets/css/fonts.css</code> 里的整包声明
+是兜底，分包全部就位且验证无误后可以删掉整包文件与那几条声明。</p>
+</li>
+<li><p>图片资源：替换 <code>assets/img/</code> 下对应文件即可；原始大图保留在项目根目录，不参与上传。</p>
+</li>
+<li><p>颜色 / 圆角 / 动效曲线：<code>assets/css/tokens.css</code>。</p>
+</li>
+</ul>
+<h2>设计与技术说明</h2>
+<ul>
+<li>字体：Montserrat（标志）、更纱黑体 SC（正文，按站点用字子集化，并按 <code>unicode-range</code>
+拆成 12 个分包按需加载）、JetBrains Mono（代码）。</li>
+<li>图标：Google Material Symbols 图标路径内联为 SVG，品牌图标来自 Simple Icons；浏览器标签页图标为 <code>assets/img/favicon.ico</code>。</li>
+<li>点阵屏：Canvas 绘制小圆点阵列，支持鼠标径向高光、音频频谱律动、逐字打字动画与像素动画。</li>
+<li>主题：浅色 / 深色双主题，跟随系统并记忆用户选择；导航栏使用多层渐进式高斯模糊。</li>
+<li>动效：统一使用 <code>--ease</code> / <code>--ease-spring</code> 曲线，尊重 <code>prefers-reduced-motion</code>。</li>
+<li>页面：首页有全屏点阵屏与可展开底部导航；状态页与关于页同样带有底部导航。</li>
+<li>终端：彩蛋解锁后可在任意页面打开，支持 <code>help</code>、<code>display</code>、<code>nb</code>、<code>love</code> 等命令（无需 <code>/</code>）。</li>
+</ul>
+<h2>留言功能行为</h2>
+<ul>
+<li>「提交留言」在站内弹窗完成：留言者名称、留言内容（Markdown）、「要求展示在首页」开关，前两项必填。</li>
+<li>「预览」在提交窗口之上叠加预览面板，格式与「所有留言」中的条目一致；提交窗口不关闭，草稿保留到刷新页面。</li>
+<li>提交成功后重新拉取留言数据，唤起「所有留言」并定位、高亮新留言，同时提示「留言已提交」。</li>
+<li>首页留言墙只固定展示最新的 12 条（<code>MAX_NOTES</code>），完整列表在「所有留言」中查看，支持按内容与留言者搜索、按时间升序 / 降序排列。</li>
+<li>首页墙为响应式布局：桌面为随机贴纸布局，装不下或窄屏时回落为自适应网格，长留言不会溢出窗框。</li>
+</ul>
+<h2>许可与致谢</h2>
+<ul>
+<li>站点内容与代码：©MacroYing，保留所有权利。</li>
+<li>Montserrat、Sarasa Gothic SC、JetBrains Mono：SIL Open Font License 1.1。</li>
+<li>Material Symbols：Apache License 2.0；Simple Icons：CC0 1.0。</li>
+<li>背景音乐《Shape of You》版权归 Ed Sheeran 及相关权利人所有，仅作个人站点展示用途。</li>
+</ul>
+</body>
+</html>

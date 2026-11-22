@@ -1,0 +1,196 @@
+/* ==========================================================================
+   Donate modal
+   ========================================================================== */
+
+.is-donate-open,
+.is-donate-open body {
+  overflow: hidden;
+}
+
+.donate-root {
+  position: fixed;
+  inset: 0;
+  z-index: 820;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 40px);
+  visibility: hidden;
+  pointer-events: none;
+  /* Hidden by visibility, not opacity: an opacity below 1 on an ancestor of a
+     backdrop-filter element flattens the group and the blur never shows. */
+  transition: visibility 0s linear 0.34s;
+}
+
+.donate-root.is-on {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s linear 0s;
+}
+
+.donate-modal {
+  position: fixed;
+  inset: 0;
+  display: block;
+}
+
+/* The dim rides on background-color so it eases in instead of popping. */
+.donate-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  transition: background-color 0.46s var(--ease);
+}
+
+.donate-root.is-on .donate-modal__backdrop {
+  background: color-mix(in srgb, var(--bg) 54%, transparent);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .donate-root.is-on .donate-modal__backdrop {
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+  }
+}
+
+.donate-modal__panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(86vh, 760px);
+  overflow: auto;
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: 28px;
+  border: 1px solid var(--glass-line);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  -webkit-backdrop-filter: blur(34px) saturate(160%);
+  backdrop-filter: blur(34px) saturate(160%);
+  box-shadow: var(--shadow-lg, 0 30px 80px rgba(0, 0, 0, 0.24));
+  transform: translate(-50%, calc(-50% + 18px)) scale(0.96);
+  opacity: 0;
+  transition:
+    transform 0.46s var(--ease-spring),
+    opacity 0.32s var(--ease);
+}
+
+.donate-modal__panel.is-in {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .donate-modal__panel {
+    background: var(--surface);
+  }
+}
+
+html[data-theme="dark"] .donate-modal__panel {
+  background: color-mix(in srgb, var(--surface-strong, #111113) 86%, transparent);
+}
+
+.donate-modal__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.24s var(--ease),
+    background-color 0.24s var(--ease),
+    border-color 0.24s var(--ease);
+}
+
+.donate-modal__close:hover {
+  color: var(--text-strong);
+  border-color: var(--line-strong);
+}
+
+.donate-modal__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.donate-modal__title {
+  margin-top: 8px;
+  font-family: var(--font-logo);
+  font-size: clamp(24px, 3.4vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.donate-modal__quote {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.donate-modal__methods {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 18px);
+  margin-top: clamp(20px, 3vw, 26px);
+}
+
+/* Two posters as they are: equal height, side by side, rounded-rectangle
+   borders. No cards, no captions, only the note line underneath. */
+.donate-method {
+  display: block;
+  width: auto;
+  height: clamp(190px, 42vh, 310px);
+  max-width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.donate-modal__hint {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--faint);
+}
+
+@media (max-width: 560px) {
+  .donate-modal__panel {
+    padding: 22px 18px;
+    border-radius: 24px;
+  }
+
+  .donate-modal__methods {
+    gap: 12px;
+  }
+
+  .donate-method {
+    height: clamp(150px, 28vh, 210px);
+    border-radius: 14px;
+  }
+
+  .donate-modal__quote {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donate-root,
+  .donate-modal__panel {
+    transition-duration: 0.01ms;
+  }
+}

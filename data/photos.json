@@ -1,0 +1,29 @@
+{
+  "photos": [
+    {
+      "location": "assets/img/photos/1.jpg",
+      "description": "九年义务教育已正式结束。",
+      "date": "2025-07-04"
+    },
+    {
+      "location": "assets/img/photos/2.jpg",
+      "description": "OnePlus Ace 6T：人生中第一台手机！",
+      "date": "2026-01-24"
+    },
+    {
+      "location": "assets/img/photos/3.jpg",
+      "description": "学考了，拿下4门先。",
+      "date": "2026-07-05"
+    },
+    {
+      "location": "assets/img/photos/4.jpg",
+      "description": "来看崭新之日了。",
+      "date": "2026-08-01"
+    },
+    {
+      "location": "assets/img/photos/5.jpg",
+      "description": "3000跑过了，试试1500。",
+      "date": "2026-10-22"
+    }
+  ]
+}

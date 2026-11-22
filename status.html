@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>站主状态 - MacroYing</title>
+  <meta name="description" content="MacroYing 的实时状态：Alive。">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="站主状态 - MacroYing">
+  <meta property="og:description" content="貌似 MacroYing 活得好好的……">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+  <!-- 中文字体分包的第 00 包（最常用字），其余分包由浏览器按用字按需下载 -->
+  <link rel="preload" href="assets/fonts/sarasa-gothic-sc-400-00.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="assets/fonts/sarasa-gothic-sc-700-00.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="assets/fonts/montserrat-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="assets/img/avatar.jpg" as="image">
+
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/nav.css">
+  <link rel="stylesheet" href="assets/css/footer.css">
+  <link rel="stylesheet" href="assets/css/toast.css">
+  <link rel="stylesheet" href="assets/css/cursor.css">
+  <link rel="stylesheet" href="assets/css/terminal.css">
+  <link rel="stylesheet" href="assets/css/dotmatrix.css">
+  <link rel="stylesheet" href="assets/css/donate.css">
+  <link rel="stylesheet" href="assets/css/status.css">
+
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("ms.theme");
+        var mode = stored === "light" || stored === "dark"
+          ? stored
+          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = mode;
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body data-page="status">
+  <main class="page-shell page-status" id="main">
+    <div class="container status-container" id="status-mount"></div>
+  </main>
+
+  <script type="module" src="assets/js/boot.js"></script>
+
+
+</body></html>

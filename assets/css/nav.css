@@ -1,0 +1,523 @@
+/* ==========================================================================
+   Site navigation — progressive blur, centered pill tabs, theme switch,
+   mobile full-screen drawer (Apple-style)
+   ========================================================================== */
+
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: var(--nav-h);
+  --nav-veil-opacity: 0;
+}
+
+/* The mobile drawer is full-screen, so while it is open the header has to sit
+   above the floating dock (z-index 300) — but still below the toast layer. */
+.site-nav.is-menu-open {
+  z-index: 340;
+}
+
+/* Apple-style open/close: the bar itself stays on top of the drawer so its
+   burger keeps morphing in place into the close cross — no second button. */
+.site-nav.is-menu-open .nav-inner {
+  z-index: 3;
+}
+
+/* ---- progressive blur ---------------------------------------------------
+   Important: the parent must NOT carry mask / overflow / opacity. In Chromium,
+   an ancestor with any of those creates a new backdrop root, and the
+   backdrop-filter of the child then samples an empty backdrop (the "blur does
+   nothing" bug). Each layer below therefore owns its own mask + filter and
+   fades itself with its own opacity. */
+.nav-veil {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--nav-h) + 64px);
+  pointer-events: none;
+}
+
+.nav-veil__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: var(--nav-veil-opacity);
+  transition: opacity 0.3s var(--ease);
+  will-change: opacity;
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(168%);
+  backdrop-filter: blur(var(--blur)) saturate(168%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(var(--fade) * 0.42),
+    transparent var(--fade)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(var(--fade) * 0.42),
+    transparent var(--fade)
+  );
+}
+
+.nav-veil__tint {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  opacity: var(--nav-veil-opacity);
+  transition: opacity 0.3s var(--ease);
+  background: linear-gradient(
+    to bottom,
+    var(--nav-veil) 0%,
+    color-mix(in srgb, var(--nav-veil) 76%, transparent) 44%,
+    transparent 94%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
+}
+
+/* Browsers without backdrop-filter still get a readable gradient veil. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-veil__layer {
+    display: none;
+  }
+  .nav-veil__tint {
+    background: linear-gradient(
+      to bottom,
+      var(--nav-veil) 0%,
+      color-mix(in srgb, var(--nav-veil) 82%, transparent) 58%,
+      transparent 100%
+    );
+  }
+}
+
+.nav-inner {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-start {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.nav-end {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-center {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* ---- avatar ---- */
+
+.nav-avatar {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: transform var(--dur-2) var(--ease-spring), box-shadow var(--dur-2) var(--ease);
+  flex: none;
+}
+
+.nav-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav-avatar:hover {
+  transform: scale(1.08) rotate(-3deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.nav-avatar:active {
+  transform: scale(0.94);
+}
+
+/* ---- tabs ---- */
+
+.nav-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--nav-tabs-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-tab:hover {
+  color: var(--text);
+}
+
+.nav-tab.is-active {
+  color: var(--bg);
+}
+
+.nav-tab .icon-svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Position/size are animated from JS with a FLIP (WAAPI) so the pill always
+   travels in the real direction — including right-to-left. */
+.nav-tab-indicator {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 32px;
+  width: 60px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  opacity: 0;
+  transform: translateX(0);
+  transform-origin: left center;
+  transition: opacity 0.25s var(--ease), background-color var(--dur-2) var(--ease);
+  pointer-events: none;
+}
+
+.nav-tab-indicator.is-ready {
+  opacity: 1;
+}
+
+.nav-tab.is-new {
+  animation: nav-tab-in 0.55s var(--ease-spring) both;
+}
+
+@keyframes nav-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- theme switch ---- */
+
+/* Frosted base: the pill matches the tabs' glass instead of a flat fill, so the
+   blur of the page behind shows through the button itself. */
+.nav-theme {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 46%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  color: var(--text);
+  overflow: hidden;
+  transition: transform var(--dur-2) var(--ease-spring), background-color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+
+.nav-theme:hover {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  transform: scale(1.06);
+}
+
+.nav-theme:active {
+  transform: scale(0.92);
+}
+
+.nav-theme svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nav-theme .theme-icon-enter {
+  animation: theme-icon-in 0.5s var(--ease-spring) both;
+}
+
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- hamburger (mobile only) ---- */
+
+.nav-burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  border-radius: 50%;
+  place-items: center;
+  gap: 5px;
+  align-content: center;
+  justify-items: center;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-burger__line {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.4s var(--ease-spring), opacity 0.25s var(--ease);
+}
+
+.nav-burger:hover .nav-burger__line:first-child {
+  transform: translateY(-1px) scaleX(1.06);
+}
+
+.nav-burger:active .nav-burger__line:first-child {
+  transform: translateY(-1px) scaleX(0.92);
+}
+
+.nav-burger[aria-expanded="true"] .nav-burger__line:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+
+.nav-burger[aria-expanded="true"] .nav-burger__line:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+/* ---- full-screen mobile drawer ---- */
+
+.nav-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  color: var(--text);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.32s var(--ease), visibility 0s 0.32s;
+  overscroll-behavior: contain;
+}
+
+/* Without backdrop-filter support the menu must stay fully opaque. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-drawer {
+    background: var(--bg);
+  }
+}
+
+.nav-drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.28s var(--ease), visibility 0s 0s;
+}
+
+.nav-drawer__inner {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--nav-h) + 18px) clamp(22px, 7vw, 44px) 32px;
+  overflow-y: auto;
+}
+
+.nav-drawer__nav {
+  margin-top: 4px;
+}
+
+.nav-drawer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-drawer__item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s var(--ease), transform 0.55s var(--ease-spring);
+}
+
+.nav-drawer.is-open .nav-drawer__item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 55ms + 60ms);
+}
+
+.nav-drawer.is-open .nav-drawer__item:nth-child(1) {
+  --i: 0;
+}
+
+.nav-drawer.is-open .nav-drawer__item:nth-child(2) {
+  --i: 1;
+}
+
+.nav-drawer.is-open .nav-drawer__item:nth-child(3) {
+  --i: 2;
+}
+
+.nav-drawer.is-open .nav-drawer__item:nth-child(4) {
+  --i: 3;
+}
+
+.nav-drawer.is-open .nav-drawer__item:nth-child(5) {
+  --i: 4;
+}
+
+.nav-drawer__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 62px;
+  padding: 6px 2px;
+  color: var(--text);
+  font-size: clamp(30px, 8.4vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: left;
+  transition: opacity 0.25s var(--ease), transform 0.4s var(--ease-spring);
+}
+
+.nav-drawer__link:hover,
+.nav-drawer__link:active {
+  opacity: 0.55;
+}
+
+.nav-drawer__link.is-active {
+  color: var(--muted);
+}
+
+.nav-drawer__icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--faint);
+}
+
+.nav-drawer__link--terminal {
+  font-size: clamp(22px, 6vw, 28px);
+  color: var(--muted);
+  min-height: 54px;
+}
+
+.nav-drawer__link--terminal:hover {
+  color: var(--text);
+  opacity: 1;
+}
+
+.nav-drawer__foot {
+  margin-top: auto;
+  padding-top: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+.nav-drawer__version {
+  text-transform: none;
+}
+
+/* ---- responsive ---- */
+
+@media (max-width: 720px) {
+  :root {
+    --nav-h: 68px;
+  }
+
+  .nav-inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .nav-center {
+    display: none;
+  }
+
+  .nav-burger {
+    display: grid;
+  }
+
+  .nav-avatar,
+  .nav-theme {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav-theme svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .nav-drawer__inner {
+    padding-left: clamp(22px, 9vw, 40px);
+    padding-right: clamp(22px, 9vw, 40px);
+  }
+}
+
+@media (min-width: 721px) {
+  .nav-drawer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer__item,
+  .nav-drawer__link,
+  .nav-burger__line {
+    transition: none;
+  }
+}

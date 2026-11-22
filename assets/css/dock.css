@@ -1,0 +1,771 @@
+/* ==========================================================================
+   Floating bottom dock — BGM player + section / version navigator
+   ==========================================================================
+
+   CONCENTRIC GEOMETRY (exact, keep these numbers in sync with dock.js)
+   ---------------------------------------------------------------------
+   State A: bar height 72px, 1px border → content 70px.
+            album side 52px, so the gap is (70 − 52) / 2 = 9px on every edge.
+            bar radius R = 26px  →  album radius = R − gap = 17px.
+   State B: bar height 68px, content 66px.
+            album side 52px, gap = (66 − 52) / 2 = 7px.
+            bar radius R = 24px  →  album radius = R − gap = 17px.
+   The album is NEVER scaled: its radius stays 17px and only its position is
+   FLIPped. Corners are therefore mathematically concentric with the dock frame
+   in both states.
+
+   The album progress ring is a rounded-rect path inset 1.5px: path radius
+   15.5px = 17 − 1.5, stroke 2.5px centred inside the rim band
+   (15.5 ± 1.25 → 14.25..16.75px, inside the 17px cover edge).
+
+   z-index: dock 300 (nav 100, toast 420).
+   ========================================================================== */
+
+.home-dock {
+  --album-base: 52px; /* square side — identical in both states */
+  --album-radius: 17px; /* = bar radius − edge gap */
+  --dock-menu-h: 300px; /* rewritten by JS: 70 + menu height + 10 */
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 300;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- bar shell ----------------------------------------------------------
+   Width / height are animated from JS (WAAPI), so no CSS transitions here.
+   overflow:hidden clips the row swap while the frame morphs; every visible
+   corner radius is computed from the frame radius below. */
+.dock-bar {
+  position: relative;
+  box-sizing: border-box;
+  width: min(318px, calc(100vw - 24px));
+  height: 72px;
+  border-radius: 26px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-line);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  overflow: hidden;
+  pointer-events: auto;
+  transition: border-radius 0.5s var(--ease-spring), background-color var(--dur-3) var(--ease);
+  will-change: width, height;
+}
+
+.home-dock[data-state="a"] .dock-bar {
+  width: min(318px, calc(100vw - 24px));
+  height: 72px;
+  border-radius: 26px;
+}
+
+.home-dock[data-state="b"] .dock-bar {
+  width: min(242px, calc(100vw - 28px));
+  height: 68px;
+  border-radius: 24px;
+}
+
+.home-dock[data-state="menu"] .dock-bar {
+  width: min(318px, calc(100vw - 24px));
+  height: var(--dock-menu-h);
+  border-radius: 26px;
+}
+
+/* ---- rows ----------------------------------------------------------------
+   Cross-fade only (no transforms) — a transform on a row would change the
+   measured position of the layout slots that drive the album FLIP. */
+.dock-row {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  transition: opacity 0.24s var(--ease), visibility 0s 0.26s;
+}
+
+.dock-row--a {
+  inset: 0;
+  gap: 12px;
+  /* Concentric corners: bar R26 − (1px border + 8px padding) = album R17. */
+  padding: 0 8px;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.home-dock[data-state="a"] .dock-row--a {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s var(--ease) 0.06s, visibility 0s 0s;
+}
+
+.dock-row--b {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 66px;
+  gap: 12px;
+  /* Concentric corners: bar R24 − (1px border + 6px padding) = album R17;
+     vertically (66 − 52) / 2 = 7px gap → 24 − 7 = 17px. */
+  padding: 0 6px;
+  justify-content: space-between;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.home-dock[data-state="b"] .dock-row--b,
+.home-dock[data-state="menu"] .dock-row--b {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.28s var(--ease) 0.08s, visibility 0s 0s;
+}
+
+/* ---- row A: track info + circular progress ring ------------------------- */
+
+.dock-slot {
+  display: block;
+  flex: none;
+}
+
+.dock-slot--a {
+  width: var(--album-base);
+  height: var(--album-base);
+  border-radius: var(--album-radius);
+}
+
+.dock-meta {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+
+.dock-meta__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-meta__artist {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--text);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.38s var(--ease-spring), background-color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
+}
+
+.dock-ring:hover {
+  background: var(--fill-hover);
+}
+
+.dock-ring.is-holding {
+  transform: scale(1.16);
+  background: var(--fill-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.dock-ring__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* progress starts at 12 o'clock, clockwise */
+  pointer-events: none;
+}
+
+.dock-ring__track,
+.dock-ring__bar {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.dock-ring__track {
+  stroke: var(--line-strong);
+}
+
+.dock-ring__bar {
+  stroke: var(--accent);
+  stroke-dasharray: 131.947; /* 2π × 21 — matched in JS */
+  stroke-dashoffset: 131.947;
+  transition: stroke-dashoffset 0.28s linear;
+}
+
+.home-dock.is-scrubbing .dock-ring__bar {
+  transition: none;
+}
+
+.dock-ring__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+
+.dock-ring__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---- row B: page label / section button + album ------------------------- */
+
+.dock-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dock-page-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-dock[data-dock-page="home"] .dock-page-label {
+  display: none;
+}
+
+/* About page: the label is never shown — the bar either plays music (state A)
+   or shows the version-directory button (JS keeps data-browse in sync). */
+.home-dock[data-dock-page="about"] .dock-page-label {
+  display: none;
+}
+
+.home-dock[data-dock-page="about"][data-browse="0"] .dock-section {
+  display: none;
+}
+
+.dock-section {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 40px;
+  padding: 0 7px 0 6px;
+  margin-left: 0;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  transition: background-color var(--dur-2) var(--ease);
+}
+
+.dock-section[hidden] {
+  display: none;
+}
+
+.dock-section:hover {
+  background: var(--fill);
+}
+
+.dock-section__label {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-chevron {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.dock-chevron svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The menu opens upward: the chevron turns to point up. */
+.home-dock[data-state="menu"] .dock-chevron {
+  transform: rotate(-90deg);
+}
+
+.dock-cover-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--album-base);
+  height: var(--album-base);
+}
+
+.dock-slot--b {
+  width: var(--album-base);
+  height: var(--album-base);
+  border-radius: var(--album-radius);
+}
+
+/* ---- album (single element, FLIPped between slot A and slot B) ---------- */
+
+.dock-album {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--album-base);
+  height: var(--album-base);
+  transform: translate3d(0, 0, 0);
+  transform-origin: center;
+  will-change: transform;
+  border-radius: var(--album-radius);
+}
+
+.home-dock.is-ready .dock-album {
+  transition: transform 0.62s var(--ease-spring);
+}
+
+.dock-disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--album-radius);
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  isolation: isolate;
+  transition: border-radius 0.5s var(--ease-spring), box-shadow var(--dur-2) var(--ease);
+}
+
+.home-dock[data-state="b"] .dock-disc,
+.home-dock[data-state="menu"] .dock-disc {
+  box-shadow: var(--shadow-md), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+}
+
+.dock-disc__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Rounded-rect progress path — inert in state A (the ring button owns the
+   progress there), visible whenever the album is the compact-state control. */
+.dock-disc__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+  transform: rotate(0); /* path already starts at 12 o'clock */
+}
+
+.home-dock[data-state="b"] .dock-disc__ring,
+.home-dock[data-state="menu"] .dock-disc__ring {
+  opacity: 1;
+}
+
+.dock-disc__track,
+.dock-disc__bar {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.dock-disc__track {
+  stroke: rgba(255, 255, 255, 0.32);
+}
+
+.dock-disc__bar {
+  stroke: var(--green);
+  stroke-dasharray: 100; /* pathLength="100" — JS sets dashoffset */
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.28s linear;
+}
+
+.home-dock.is-scrubbing .dock-disc__bar {
+  transition: none;
+}
+
+/* Hover / keyboard-focus scrim + play button, concentric with the cover.
+   overlay inset 3px → radius 14px = album radius 17 − 3. */
+.dock-disc__overlay {
+  position: absolute;
+  inset: 3px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.46);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease), visibility 0s 0.28s;
+}
+
+.home-dock[data-state="b"] .dock-disc__overlay,
+.home-dock[data-state="menu"] .dock-disc__overlay {
+  visibility: visible;
+}
+
+.home-dock[data-state="b"].is-cover-hover .dock-disc__overlay,
+.home-dock[data-state="menu"].is-cover-hover .dock-disc__overlay,
+.home-dock[data-state="b"] .dock-album:focus-within .dock-disc__overlay,
+.home-dock[data-state="menu"] .dock-album:focus-within .dock-disc__overlay {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.28s var(--ease), visibility 0s 0s;
+}
+
+/* Touch devices have no hover: keep the cover toggle gently visible. */
+@media (hover: none) {
+  .home-dock[data-state="b"] .dock-disc__overlay,
+  .home-dock[data-state="menu"] .dock-disc__overlay {
+    opacity: 1;
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
+
+.dock-cover-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: transform 0.32s var(--ease-spring), background-color var(--dur-2) var(--ease);
+}
+
+.dock-cover-btn:hover {
+  transform: scale(1.1);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.dock-cover-btn:active {
+  transform: scale(0.94);
+}
+
+.dock-cover-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- expanded directory menu -------------------------------------------
+   Anchored above the 66px row; the bar height itself is animated by JS to
+   70 + menu height + 10, so the menu slides out of the bottom frame. */
+.dock-menu {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 70px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(7px);
+  transition: opacity 0.24s var(--ease), transform 0.4s var(--ease-spring), visibility 0s 0.3s;
+}
+
+.home-dock[data-state="menu"] .dock-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.3s var(--ease) 0.05s, transform 0.42s var(--ease-spring),
+    visibility 0s 0s;
+}
+
+.dock-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+}
+
+.dock-tab:hover {
+  background: var(--fill);
+}
+
+.dock-tab.is-current {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.dock-tab__index {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+.dock-tab.is-current .dock-tab__index {
+  color: var(--bg);
+  opacity: 0.55;
+}
+
+.dock-tab__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-tab__date {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+.dock-tab.is-current .dock-tab__date {
+  color: var(--bg);
+  opacity: 0.62;
+}
+
+.dock-menu__empty {
+  padding: 14px 12px;
+  font-size: 13px;
+  color: var(--faint);
+  text-align: center;
+}
+
+.home-dock[data-state="menu"] .dock-tab {
+  animation: dock-tab-in 0.45s var(--ease-spring) both;
+}
+
+.home-dock[data-state="menu"] .dock-tab:nth-child(2) {
+  animation-delay: 0.03s;
+}
+
+.home-dock[data-state="menu"] .dock-tab:nth-child(3) {
+  animation-delay: 0.06s;
+}
+
+.home-dock[data-state="menu"] .dock-tab:nth-child(4) {
+  animation-delay: 0.09s;
+}
+
+.home-dock[data-state="menu"] .dock-tab:nth-child(5) {
+  animation-delay: 0.12s;
+}
+
+@keyframes dock-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- floating track info (compact state, over the cover) ---------------- */
+
+.dock-float {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 10px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-md);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  opacity: 0;
+  transform: translateY(6px) scale(0.94);
+  transform-origin: bottom right;
+  transition: opacity 0.26s var(--ease), transform 0.4s var(--ease-spring);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.home-dock[data-state="b"].is-cover-hover .dock-float,
+.home-dock[data-state="menu"].is-cover-hover .dock-float {
+  opacity: 1;
+  transform: none;
+}
+
+.dock-float__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.dock-float__artist {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+/* ---- first-visit hint + inline audio errors ---------------------------- */
+
+.dock-hint {
+  position: absolute;
+  left: 10px;
+  bottom: calc(100% + 9px);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100vw - 40px);
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-md);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px) scale(0.94);
+  transform-origin: bottom left;
+  transition: opacity 0.3s var(--ease), transform 0.42s var(--ease-spring);
+  pointer-events: none;
+}
+
+.dock-hint.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.dock-hint::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  background: var(--glass);
+  border-right: 1px solid var(--glass-line);
+  border-bottom: 1px solid var(--glass-line);
+  border-bottom-right-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.dock-hint__icon {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
+
+.dock-hint__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.dock-hint.is-error .dock-hint__icon {
+  color: var(--red);
+}
+
+/* Icon safety: the dock injects SVG icons meant to be filled, never stroked. */
+.dock-ring svg,
+.dock-chevron svg,
+.dock-cover-btn svg,
+.dock-hint svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ---- responsive -------------------------------------------------------- */
+
+@media (max-width: 380px) {
+  .dock-row--a {
+    gap: 10px;
+    padding: 0 8px;
+  }
+
+  .dock-meta__title {
+    font-size: 13px;
+  }
+
+  .dock-ring {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dock-ring__icon svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-dock.is-ready .dock-album,
+  .dock-bar,
+  .dock-disc,
+  .dock-tab,
+  .dock-chevron {
+    transition: none !important;
+  }
+
+  .home-dock[data-state="menu"] .dock-tab {
+    animation: none;
+  }
+}
