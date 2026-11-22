@@ -98,7 +98,18 @@ npx serve .
 
 ## 许可与致谢
 
-- 站点内容与代码：© MacroYing，保留所有权利。
+本项目采用双许可：
+
+| 范围 | 许可 | 文件 |
+| --- | --- | --- |
+| 代码：`assets/js/`、`assets/css/`、页面骨架、目录结构 | **MIT** | [LICENSE](LICENSE) |
+| 内容：文案、照片、作品图、OG 图、界面设计 | **CC BY-NC-SA 4.0** | [LICENSE-CONTENT.md](LICENSE-CONTENT.md) |
+
+内容许可要求：**署名**（标注 macroying.cn · MacroYing 并链接）、**非商业性使用**、
+**相同方式共享**。商业使用或另行授权请联系 <mailto:2864297054@qq.com>。
+
+不在上述范围内、遵循各自许可的第三方素材：
+
 - Montserrat、Sarasa Gothic SC、JetBrains Mono：SIL Open Font License 1.1。
 - Material Symbols：Apache License 2.0；Simple Icons：CC0 1.0。
-- 背景音乐《Shape of You》版权归 Ed Sheeran 及相关权利人所有，仅作个人站点展示用途。
+- 背景音乐《Shape of You》版权归 Ed Sheeran 及相关权利人所有，仅作个人站点展示用途，不可再分发。
