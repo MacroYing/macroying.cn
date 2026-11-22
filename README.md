@@ -1,2 +1,104 @@
 # macroying.cn
-macroying.cn — 个人站点
+
+MacroYing 的个人站点 —— **只送大脑。**
+
+原生 HTML + CSS + ES Modules 写的静态站：没有构建步骤、没有框架、没有外部 CDN，
+字体、图片、音频全部自托管，国内可直接访问。
+
+当前版本 **v0.3.3**（构建日期 2026-11-18）。本仓库是从线上站点
+<https://macroying.cn> 抓取归档的源码，抓取范围、改动与缺口见 [MIRROR-NOTES.md](MIRROR-NOTES.md)。
+
+## 页面
+
+| 页面 | 文件 | 内容 |
+| --- | --- | --- |
+| 首页 | `index.html` | 全屏点阵屏 → 个人资料 → 作品集 → 留言墙 → Outro |
+| 关于 | `about.html` | 版本信息、赞助、偏好设置、更新日志 |
+| 状态 | `status.html` | 站主状态，点阵屏 + 头像 |
+| 404 | `404.html` | 独立错误页 |
+
+## 目录结构
+
+```
+.
+├─ index.html / about.html / status.html / 404.html
+├─ changelog.json          更新日志数据（新增 / 改动 / 优化 / 修复 四类标签）
+├─ data/
+│  ├─ comments.json        留言墙数据（静态回退用）
+│  └─ photos.json          照片墙数据（5 张）
+├─ assets/
+│  ├─ css/                 设计令牌、基础样式、导航、页脚与各模块样式（20 个）
+│  ├─ js/
+│  │  ├─ boot.js           全站启动入口（主题 → 导航/页脚 → 光标 → 终端 → 页面模块）
+│  │  ├─ core/             主题、音频、图标、Toast、点阵引擎、终端、光标、捐赠、Markdown（13 个）
+│  │  ├─ home/             首页各区块模块（hero / profile / works / wall / dock，5 个）
+│  │  └─ pages/            各页面入口模块（home / about / status / 404，4 个）
+│  ├─ fonts/               自托管字体（Montserrat / Sarasa Gothic SC ×4 字重 / JetBrains Mono）
+│  ├─ img/                 头像、OG 图、网站图标、照片墙、作品、站点图标、赞助码
+│  └─ audio/bgm.mp3        背景音乐
+├─ api/                    留言云函数（源码未归档，见 MIRROR-NOTES.md）
+├─ docs/readme.rendered.html   线上站点 README 的渲染存档
+└─ VERSION.txt             版本与部署自检清单
+```
+
+共 84 个文件 / 约 6.4 MB。
+
+## 本地预览
+
+必须用静态服务器打开（`file://` 直接双击会被浏览器拦掉 ES Modules）：
+
+```bash
+python3 -m http.server 8123
+# 或
+npx serve .
+```
+
+然后访问 <http://127.0.0.1:8123/index.html>。
+
+本地静态服务器不会执行 PHP：留言仍能正常展示（回退读取 `data/comments.json`），
+但「提交留言」会失败。要调试提交，需要 `php -S 127.0.0.1:8123` 或部署到带 PHP 的环境。
+
+## 数据文件
+
+- **`changelog.json`** — `releases: [{ version, date, badge, summary, changes: [{ type, text }] }]`，
+  `type` 支持「新增 / 改动 / 优化 / 修复」，关于页按类别着色展示。
+- **`data/photos.json`** — `photos: [{ location, description, date }]`，按日期从早到晚排列。
+- **`data/comments.json`** — `comments: [{ content, name, is_displayed, date }]`，
+  `is_displayed: false` 不出现在首页墙上，但仍会出现在「所有留言」窗口中。
+
+## 修改指引
+
+- **导航栏 / 页脚**：只在 `assets/js/core/components.js` 维护，所有页面自动同步。
+- **版本号 / 构建日期**：`assets/js/core/site.js`（关于页、终端 `version` 共用）；
+  发版时同时更新 `changelog.json`、`VERSION.txt`，并把 HTML / JS 里的 `?v=` 参数统一改成新版本。
+- **留言弹窗**：结构与提交逻辑在 `assets/js/home/wall.js`，样式在 `assets/css/wall.css`。
+- **颜色 / 圆角 / 动效曲线**：`assets/css/tokens.css`。
+- **图片**：直接替换 `assets/img/` 下的对应文件。
+- **中文字体**：正文使用更纱黑体 SC 的子集。改了中文文案后需重新生成子集，
+  否则新增汉字会回退到系统字体（`tools/` 脚本未归档，见 MIRROR-NOTES.md）。
+
+## 功能细节
+
+- **主题**：浅色 / 深色双主题，跟随系统并记忆用户选择（`localStorage: ms.theme`）。
+- **点阵屏**：Canvas 绘制小圆点阵列，支持鼠标径向高光、音频频谱律动、逐字打字与像素动画。
+- **动效**：统一 `--ease` / `--ease-spring` 曲线，尊重 `prefers-reduced-motion`。
+- **终端彩蛋**：解锁后可在任意页面打开，支持 `help`、`display`、`nb`、`love` 等命令。
+- **留言墙**：首页固定展示最新 12 条，「所有留言」窗口支持搜索与时间排序。
+
+## 部署
+
+纯静态托管即可（任意静态服务器 / 对象存储 / CDN），没有构建产物需要生成。
+
+留言功能依赖 `api/comment.php`（PHP 云函数，读写 `data/comments.json`）。换成纯静态托管时：
+
+- 读取 → 自动回退到静态 `data/comments.json`，只读；
+- 提交 → 不可用，需要自备 Serverless Function / 留言服务（如 Giscus）替换 `assets/js/home/wall.js` 里的接口调用。
+
+本仓库**未启用 GitHub Pages**。
+
+## 许可与致谢
+
+- 站点内容与代码：© MacroYing，保留所有权利。
+- Montserrat、Sarasa Gothic SC、JetBrains Mono：SIL Open Font License 1.1。
+- Material Symbols：Apache License 2.0；Simple Icons：CC0 1.0。
+- 背景音乐《Shape of You》版权归 Ed Sheeran 及相关权利人所有，仅作个人站点展示用途。
