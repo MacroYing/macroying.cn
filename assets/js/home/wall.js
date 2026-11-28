@@ -55,6 +55,11 @@ function normalizeComments(payload) {
     const content = typeof item.content === "string" ? item.content.trim() : "";
     const name = typeof item.name === "string" ? item.name.trim() : "";
     if (!content || !name) return;
+    /* Replies point at the file index of the message they answer. */
+    const parent =
+      Number.isInteger(item.parent) && item.parent >= 0 && item.parent < list.length && item.parent !== index
+        ? item.parent
+        : null;
     comments.push({
       /* The file index is stable: new messages are appended at the end. */
       id: `c${index}`,
@@ -65,8 +70,22 @@ function normalizeComments(payload) {
       dateLabel: formatCnDate(item.date),
       /* Only an explicit false hides a message from the wall. */
       visible: item.is_displayed !== false,
+      parent,
+      replyToName: "",
     });
   });
+
+  /* Resolve "回复 @谁" once the whole list is known; drop dangling parents. */
+  const byIndex = new Map(comments.map((comment) => [comment.index, comment]));
+  for (const comment of comments) {
+    if (comment.parent === null) continue;
+    const parent = byIndex.get(comment.parent);
+    if (!parent) {
+      comment.parent = null;
+      continue;
+    }
+    comment.replyToName = parent.name;
+  }
 
   return comments;
 }
@@ -138,15 +157,25 @@ function noteMarkup(comment, index) {
 }
 
 /** One row of the "all messages" list — also used for the preview. */
-function messageMarkup(comment, position) {
+function messageMarkup(comment, position, { reply = true } = {}) {
+  const isReply = comment.parent !== null && comment.parent !== undefined;
+  const replyTo = isReply && comment.replyToName
+    ? `<p class="wall-msg__replyto">${icon("reply", { size: 13 })}<span>回复 <strong>${escapeHTML(comment.replyToName)}</strong></span></p>`
+    : "";
+  const replyButton = reply
+    ? `<button class="wall-msg__reply" type="button" data-reply-to="${comment.id}"
+        aria-label="回复 ${escapeHTML(comment.name)} 的留言">${icon("reply", { size: 13 })}<span>回复</span></button>`
+    : "";
   return `
-    <li class="wall-msg" data-comment-id="${comment.id}">
-      <span class="wall-msg__num" aria-hidden="true">${String(position + 1).padStart(2, "0")}</span>
+    <li class="wall-msg${isReply ? " wall-msg--reply" : ""}" data-comment-id="${comment.id}">
+      <span class="wall-msg__num" aria-hidden="true">${isReply ? "↳" : String(position + 1).padStart(2, "0")}</span>
       <div class="wall-msg__main">
+        ${replyTo}
         <div class="wall-msg__text">${renderMarkdown(comment.content)}</div>
         <p class="wall-msg__meta">
           <span class="wall-msg__name">— ${escapeHTML(comment.name)}</span>
           ${comment.dateLabel ? `<span class="wall-msg__sep" aria-hidden="true">·</span><span class="wall-msg__date">${escapeHTML(comment.dateLabel)}</span>` : ""}
+          ${replyButton}
         </p>
       </div>
     </li>`;
@@ -158,7 +187,7 @@ function template() {
     <div class="section-head__text">
       <span class="section-eyebrow">Guestbook</span>
       <h2 class="section-title">留言墙<span class="title-dot" data-title-dot><canvas></canvas></span></h2>
-      <p class="section-desc wall-desc">想留句话就点下面的<span class="wall-desc__keep">「提交留言」</span>，支持 Markdown 与首页展示申请。</p>
+      <p class="section-desc wall-desc">想留句话就点下面的<span class="wall-desc__keep">「提交留言」</span>，支持 Markdown 与首页展示申请；在「所有留言」里还能直接回复别人。</p>
     </div>
   </header>
 
@@ -230,6 +259,13 @@ function template() {
           </button>
         </header>
         <div class="wall-modal__scroll wall-compose__body">
+          <div class="wall-reply-chip" data-reply-chip hidden>
+            ${icon("reply", { size: 15 })}
+            <span class="wall-reply-chip__text" data-reply-chip-text></span>
+            <button class="wall-reply-chip__close" type="button" data-reply-cancel aria-label="取消回复">
+              ${icon("close", { size: 14 })}
+            </button>
+          </div>
           <div class="wall-field">
             <label class="wall-field__label" for="wall-field-name">
               留言者名称<span class="wall-field__req">必填</span>
@@ -333,6 +369,8 @@ export async function init() {
 
   const composeModal = root.querySelector("[data-compose]");
   const composePanel = composeModal.querySelector(".wall-modal__panel");
+  const replyChip = root.querySelector("[data-reply-chip]");
+  const replyChipText = root.querySelector("[data-reply-chip-text]");
   const nameInput = root.querySelector("[data-compose-name]");
   const contentInput = root.querySelector("[data-compose-content]");
   const contentCount = root.querySelector("[data-compose-count]");
@@ -355,7 +393,7 @@ export async function init() {
   let submitting = false;
 
   /* Unsubmitted input survives closing the dialog until the page reloads. */
-  const draft = { name: "", content: "", display: false };
+  const draft = { name: "", content: "", display: false, replyTo: null, replyName: "" };
 
   /* ------------------------------------------------------------- placement */
 
@@ -502,7 +540,9 @@ export async function init() {
   /* --------------------------------------------------------------- render */
 
   function renderNotes() {
-    const visible = comments.filter((comment) => comment.visible);
+    /* Replies live in the conversation list only: the wall is an organic pile
+       of standalone notes, and a reply without its context would read oddly. */
+    const visible = comments.filter((comment) => comment.visible && comment.parent === null);
     const latest = sortComments(visible, true).slice(0, MAX_NOTES);
 
     notesHost.classList.remove("is-ready", "is-flow");
@@ -518,14 +558,47 @@ export async function init() {
     safePlaceNotes();
   }
 
+  /* Threads: a top-level message followed by its replies (oldest first), so a
+     conversation reads in order even when the list itself is newest-first. */
+  function threadedComments(sorted) {
+    const byIndex = new Map(sorted.map((comment) => [comment.index, comment]));
+    const repliesOf = new Map();
+    const roots = [];
+    for (const comment of sorted) {
+      const parent = comment.parent === null ? null : byIndex.get(comment.parent);
+      if (!parent) {
+        roots.push(comment);
+        continue;
+      }
+      if (!repliesOf.has(parent.index)) repliesOf.set(parent.index, []);
+      repliesOf.get(parent.index).push(comment);
+    }
+    for (const replies of repliesOf.values()) {
+      /* Replies always read oldest → newest under their parent. */
+      replies.sort((a, b) => {
+        const byDate = a.date.localeCompare(b.date);
+        return byDate !== 0 ? byDate : a.index - b.index;
+      });
+    }
+    const out = [];
+    for (const root of roots) {
+      out.push(root);
+      const replies = repliesOf.get(root.index);
+      if (replies) out.push(...replies);
+    }
+    return out;
+  }
+
   function renderList() {
     const query = listQuery.trim().toLowerCase();
-    const matched = sortComments(comments, listDesc).filter(
-      (comment) =>
-        !query ||
-        comment.content.toLowerCase().includes(query) ||
-        comment.name.toLowerCase().includes(query)
-    );
+    const sorted = sortComments(comments, listDesc);
+    let matched = query
+      ? sorted.filter(
+          (comment) =>
+            comment.content.toLowerCase().includes(query) ||
+            comment.name.toLowerCase().includes(query)
+        )
+      : threadedComments(sorted);
 
     list.innerHTML = matched.map((comment, index) => messageMarkup(comment, index)).join("");
     listCount.textContent = query
@@ -669,6 +742,32 @@ export async function init() {
     displayToggle.setAttribute("aria-checked", draft.display ? "true" : "false");
   }
 
+  function renderReplyChip() {
+    if (!replyChip) return;
+    const active = draft.replyTo !== null && draft.replyTo !== undefined;
+    replyChip.hidden = !active;
+    if (!active) {
+      replyChipText.textContent = "";
+      return;
+    }
+    replyChipText.innerHTML = `回复 <strong>${escapeHTML(draft.replyName || "")}</strong>：新留言会显示在这条留言下方。`;
+  }
+
+  function startReply(target) {
+    if (!target) return;
+    draft.replyTo = target.parent === null ? target.index : target.parent;
+    draft.replyName = target.name;
+    renderReplyChip();
+    openCompose();
+    contentInput.focus({ preventScroll: true });
+  }
+
+  function cancelReply() {
+    draft.replyTo = null;
+    draft.replyName = "";
+    renderReplyChip();
+  }
+
   function readForm() {
     draft.name = nameInput.value;
     draft.content = contentInput.value;
@@ -685,6 +784,7 @@ export async function init() {
     contentInput.value = draft.content;
     setDisplay(draft.display);
     updateCount();
+    renderReplyChip();
     hideError();
     openOverlay(composeModal, nameInput);
   }
@@ -703,14 +803,21 @@ export async function init() {
     }
     hideError();
 
+    const replyTarget =
+      draft.replyTo === null || draft.replyTo === undefined
+        ? null
+        : comments.find((comment) => comment.index === draft.replyTo);
     previewList.innerHTML = messageMarkup(
       {
         id: "preview",
         content: form.content,
         name: form.name,
         dateLabel: formatCnDate(todayISO()),
+        parent: replyTarget ? replyTarget.index : null,
+        replyToName: replyTarget ? replyTarget.name : "",
       },
-      0
+      0,
+      { reply: false }
     );
 
     /* The preview covers the compose dialog; the draft stays behind it. */
@@ -749,6 +856,7 @@ export async function init() {
           name: form.name,
           content: form.content,
           is_displayed: form.display,
+          parent: draft.replyTo === null || draft.replyTo === undefined ? null : draft.replyTo,
         }),
       });
 
@@ -767,6 +875,7 @@ export async function init() {
 
       draft.name = "";
       draft.content = "";
+      cancelReply();
       setDisplay(false);
       nameInput.value = "";
       contentInput.value = "";
@@ -868,6 +977,15 @@ export async function init() {
     updateCount();
     if (!errorNote.hidden) hideError();
   });
+
+  on(list, "click", (event) => {
+    const button = event.target.closest("[data-reply-to]");
+    if (!button) return;
+    const target = comments.find((comment) => comment.id === button.dataset.replyTo);
+    if (target) startReply(target);
+  });
+
+  on(root.querySelector("[data-reply-cancel]"), "click", cancelReply);
 
   on(displayToggle, "click", () => setDisplay(!draft.display));
   on(previewButton, "click", openPreview);

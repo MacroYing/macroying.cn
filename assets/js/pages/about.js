@@ -9,7 +9,7 @@ import { icon } from "../core/icons.js";
 import { unlockTerminalTab } from "../core/components.js";
 /* Release-tagged URL: module imports are not cache-busted by the host, so this
    tag must match ASSET_VERSION in boot.js on every release. */
-import { SITE } from "../core/site.js?v=0.3.3";
+import { SITE } from "../core/site.js?v=0.3.4";
 
 const CHANGELOG_URL = "changelog.json";
 const TAGS = ["新增", "改动", "优化", "修复"];

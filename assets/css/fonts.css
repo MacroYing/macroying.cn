@@ -4,9 +4,10 @@
    JetBrains Mono (SIL OFL 1.1) — all self-hosted for mainland China access.
    ========================================================================== */
 
-/* 中文字体分包：生成文件，按 unicode-range 拆分，浏览器只下载页面真正用到
-   的分包。@import 必须写在所有规则之前 —— 分包声明由此排在下方整包声明
-   之前，从而优先命中；分包缺失时自动回退到下方整包。 */
+/* v0.3.4 起不再按 unicode-range 分包：每个字重就是一个覆盖通用规范汉字表 +
+   GB2312 的单文件子集（约 1.2 MB，见 tools/build_fonts.py），浏览器只需下载
+   当前页实际用到的字重，页面里任何常用字都不会回退到系统字体。
+   fonts-cjk.css 保留为空文件，供以后再次拆分时使用。 */
 @import url("fonts-cjk.css");
 
 @font-face {
@@ -33,10 +34,9 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Sarasa Gothic SC — 兜底整包，仅在分包（assets/css/fonts-cjk.css）缺失或
-   某个字符没有被任何分包覆盖时才被下载。分包全部就位后可以删掉这一段与
-   assets/fonts/sarasa-gothic-sc-<字重>.woff2 这几个文件。
-   font-display: block keeps system CJK fonts (e.g. SimSun) from flashing in. */
+/* Sarasa Gothic SC — 单文件子集（通用规范汉字表 + GB2312 + 站点用字，约
+   1.2 MB / 字重）。font-display: block 让系统宋体在字体到达前不闪出来；
+   四个字重共约 4.7 MB，全部由本站自托管。 */
 @font-face {
   font-family: "Sarasa Gothic SC";
   src: url("../fonts/sarasa-gothic-sc-300.woff2") format("woff2");

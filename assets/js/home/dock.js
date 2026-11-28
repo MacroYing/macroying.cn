@@ -23,8 +23,10 @@
  *   The album therefore keeps the same 17px radius in both states — a rounded
  *   rectangle whose corners are exactly R_outer − gap from the dock frame. It is
  *   never scaled, so the FLIP between states is a pure translation.
- *   Progress is drawn on a rounded-rect path inset 1.5px inside the cover:
- *   path radius 15.5px = 17 − 1.5, stroke centred in the rim band.
+ *   v0.3.4: the cover no longer has a border/ring. In the compact and expanded
+ *   states playback progress is drawn around the central play key instead
+ *   (dock.css feeds --ring-progress from setRingRatio); state A keeps the big
+ *   circular ring button.
  *
  * The single shared `audio` singleton from ../core/audio.js is the only audio
  * source. Nothing starts playing on load — playback always needs a gesture.
@@ -55,11 +57,7 @@ const HINT_KEY = "ms.musicHintSeen";
 
 const RING_RADIUS = 21; // 42px ring inside the 48px button
 const RING_CIRC = 2 * Math.PI * RING_RADIUS;
-// Rounded-rect progress path on the album (52px box, 1.5px inset, radius 15.5).
-const ALBUM_SIZE = 52;
-const ALBUM_RADIUS = 17;
-const ALBUM_RING_INSET = 1.5;
-const ALBUM_RING_RADIUS = ALBUM_RADIUS - ALBUM_RING_INSET;
+const ALBUM_SIZE = 52; // square cover side — identical in both states
 
 let root = null;
 let bar = null;
@@ -74,7 +72,6 @@ let menu = null;
 let ringBtn = null;
 let ringIcon = null;
 let ringBar = null;
-let discBar = null;
 let coverBtn = null;
 let trackTitle = null;
 let trackArtist = null;
@@ -118,21 +115,6 @@ const scrub = {
 /* Markup                                                                      */
 /* -------------------------------------------------------------------------- */
 
-/* Rounded-rectangle path that starts at 12 o'clock and runs clockwise. */
-function roundedRingPath(size, inset, radius) {
-  const min = inset;
-  const max = size - inset;
-  const mid = size / 2;
-  const r = Math.min(radius, (max - min) / 2);
-  return (
-    `M ${mid} ${min} ` +
-    `H ${max - r} A ${r} ${r} 0 0 1 ${max} ${min + r} ` +
-    `V ${max - r} A ${r} ${r} 0 0 1 ${max - r} ${max} ` +
-    `H ${min + r} A ${r} ${r} 0 0 1 ${min} ${max - r} ` +
-    `V ${min + r} A ${r} ${r} 0 0 1 ${min + r} ${min} Z`
-  );
-}
-
 function sectionTabMarkup(section, index) {
   return `<a class="dock-tab" href="#${section.id}" data-target="${section.id}">
     <span class="dock-tab__index" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
@@ -141,7 +123,6 @@ function sectionTabMarkup(section, index) {
 }
 
 function template() {
-  const ringPath = roundedRingPath(ALBUM_SIZE, ALBUM_RING_INSET, ALBUM_RING_RADIUS);
   const tabMarkup = sections.map(sectionTabMarkup).join("");
 
   return `
@@ -180,13 +161,11 @@ function template() {
         <div class="dock-disc" data-disc>
           <img class="dock-disc__img" data-album-img src="assets/img/album.jpg"
             alt="${escapeHTML(TRACK.title)} 专辑封面" width="720" height="720" draggable="false" />
-          <svg class="dock-disc__ring" viewBox="0 0 ${ALBUM_SIZE} ${ALBUM_SIZE}" aria-hidden="true">
-            <path class="dock-disc__track" d="${ringPath}"></path>
-            <path class="dock-disc__bar" d="${ringPath}" pathLength="100" data-disc-bar></path>
-          </svg>
+          <!-- v0.3.4: no frame around the cover. The progress ring lives on the
+               central play key instead of tracing the album border. -->
           <div class="dock-disc__overlay">
             <button class="dock-cover-btn" type="button" data-cover-btn aria-label="播放背景音乐">
-              ${icon("play_arrow", { size: 20 })}
+              <span class="dock-cover-btn__glyph" data-cover-glyph></span>
             </button>
           </div>
         </div>
@@ -568,8 +547,9 @@ function setPageLabel() {
 function setRingRatio(ratio) {
   const value = clamp(ratio, 0, 1);
   if (ringBar) ringBar.style.strokeDashoffset = String(RING_CIRC * (1 - value));
-  // Album path uses pathLength="100", so progress is a percentage.
-  if (discBar) discBar.style.strokeDashoffset = String(100 * (1 - value));
+  // Compact/expanded dock: the ring is painted around the central play key by
+  // dock.css, driven by this custom property.
+  if (coverBtn) coverBtn.style.setProperty("--ring-progress", (value * 100).toFixed(2));
 }
 
 function syncProgress() {
@@ -605,7 +585,8 @@ function updateControls() {
   const iconName = playing ? "pause" : "play_arrow";
   root.classList.toggle("is-playing", playing);
   ringIcon.innerHTML = icon(iconName, { size: 22 });
-  coverBtn.innerHTML = icon(iconName, { size: 20 });
+  const glyph = coverBtn.querySelector("[data-cover-glyph]");
+  if (glyph) glyph.innerHTML = icon(iconName, { size: 20 });
   ringBtn.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
   ringBtn.setAttribute("aria-pressed", String(playing));
   updateTrack();
@@ -949,7 +930,6 @@ function resolveRefs() {
   ringBtn = $("[data-ring]", root);
   ringIcon = $("[data-ring-icon]", root);
   ringBar = $("[data-ring-bar]", root);
-  discBar = $("[data-disc-bar]", root);
   coverBtn = $("[data-cover-btn]", root);
   trackTitle = $("[data-track-title]", root);
   trackArtist = $("[data-track-artist]", root);

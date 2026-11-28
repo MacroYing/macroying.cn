@@ -33,8 +33,10 @@
   place-items: center;
   padding: clamp(16px, 3vw, 40px);
   visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.32s var(--ease), visibility 0s linear 0.32s;
+  /* v0.3.4: no opacity on the overlay — an opacity below 1 on an ancestor of a
+     backdrop-filter element makes the browser sample an empty backdrop, which
+     made the frosted scrim/window blur appear only at the very end of the fade. */
+  transition: visibility 0s linear 0.36s;
 }
 
 .term-overlay[hidden] {
@@ -43,8 +45,7 @@
 
 .term-overlay.is-open {
   visibility: visible;
-  opacity: 1;
-  transition: opacity 0.32s var(--ease), visibility 0s;
+  transition: visibility 0s linear 0s;
 }
 
 /* ---- backdrop ---- */
@@ -52,15 +53,17 @@
 .term-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(8, 8, 12, 0.42);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
-  opacity: 0;
-  transition: opacity 0.4s var(--ease);
+  background: transparent;
+  -webkit-backdrop-filter: blur(0px) saturate(130%);
+  backdrop-filter: blur(0px) saturate(130%);
+  transition: background-color 0.3s var(--ease),
+    -webkit-backdrop-filter 0.3s var(--ease), backdrop-filter 0.3s var(--ease);
 }
 
 .term-overlay.is-open .term-scrim {
-  opacity: 1;
+  background: rgba(8, 8, 12, 0.42);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
 }
 
 /* Browsers without backdrop-filter still get a readable dim layer. */
@@ -82,9 +85,7 @@
   border-radius: 18px;
   /* v0.2.0: translucent glass with a real backdrop blur so the frozen page
      behind the window stays faintly visible, like the site's other popups. */
-  background: rgba(13, 13, 17, 0.86);
-  backdrop-filter: blur(30px) saturate(150%);
-  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  background: rgba(13, 13, 17, 0.92);
   border: 1px solid var(--term-line);
   box-shadow: 0 40px 120px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.035) inset;
   overflow: hidden;

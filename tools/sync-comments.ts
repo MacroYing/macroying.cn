@@ -22,6 +22,8 @@ type Comment = {
   name: string;
   is_displayed?: boolean;
   date?: string;
+  /* Replies carry the index of the message they answer (v0.3.4). */
+  parent?: number;
 };
 
 async function readLocalText(): Promise<string | null> {

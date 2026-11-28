@@ -25,7 +25,7 @@ const FALLBACK_PHOTOS = [
 
 const TAG_ROWS = [
   ["男生", "高中生", "水瓶座", "理科生", "INFJ-A", "英语专长"],
-  ["数码科技", "界面设计", "文学创作", "AI", "Vibe Coding", "Harness", "Minecraft", "原神"],
+  ["数码科技", "界面设计", "文学创作", "AI", "Vibe Coding", "Harness", "Minecraft", "原神", "绝区零"],
 ];
 
 /* One short, human sentence per tag; opened in a small glass dialog. */
@@ -44,6 +44,7 @@ const TAG_DETAILS = {
   Harness: "折腾 DeepSeek Harness，用来把脑子里的想法更快变成能用的东西。",
   Minecraft: "偶尔回到方块世界，搭房子、挖矿，享受没有 KPI 的那种快乐。",
   原神: "提瓦特的常驻旅行者，喜欢探索和剧情。抽卡运气就一般般了。",
+  绝区零: "新艾利都的绳匠，喜欢高速战斗和城市里的烟火气。手气同样一般。",
 };
 
 /* Two intro blocks, toggled by the 720px media query in profile.css. The wide

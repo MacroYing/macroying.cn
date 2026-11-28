@@ -36,6 +36,16 @@ body {
   transition: background-color var(--dur-3) var(--ease), color var(--dur-3) var(--ease);
 }
 
+/* Theme switch (theme.js adds this class for two frames): every component must
+   repaint in the same frame, otherwise their individual transitions make the
+   page look like it is changing theme piece by piece. */
+html.is-theme-switching,
+html.is-theme-switching *,
+html.is-theme-switching *::before,
+html.is-theme-switching *::after {
+  transition: none !important;
+}
+
 body.is-locked {
   overflow: hidden;
 }

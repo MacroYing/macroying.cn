@@ -368,7 +368,9 @@
 
 .home-dock[data-state="b"] .dock-disc,
 .home-dock[data-state="menu"] .dock-disc {
-  box-shadow: var(--shadow-md), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  /* v0.3.4: the album no longer carries a border/ring — the cover stays a
+     clean rounded square, progress moved onto the central play key. */
+  box-shadow: var(--shadow-md);
 }
 
 .dock-disc__img {
@@ -381,46 +383,6 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
-}
-
-/* Rounded-rect progress path — inert in state A (the ring button owns the
-   progress there), visible whenever the album is the compact-state control. */
-.dock-disc__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s var(--ease);
-  transform: rotate(0); /* path already starts at 12 o'clock */
-}
-
-.home-dock[data-state="b"] .dock-disc__ring,
-.home-dock[data-state="menu"] .dock-disc__ring {
-  opacity: 1;
-}
-
-.dock-disc__track,
-.dock-disc__bar {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-
-.dock-disc__track {
-  stroke: rgba(255, 255, 255, 0.32);
-}
-
-.dock-disc__bar {
-  stroke: var(--green);
-  stroke-dasharray: 100; /* pathLength="100" — JS sets dashoffset */
-  stroke-dashoffset: 100;
-  transition: stroke-dashoffset 0.28s linear;
-}
-
-.home-dock.is-scrubbing .dock-disc__bar {
-  transition: none;
 }
 
 /* Hover / keyboard-focus scrim + play button, concentric with the cover.
@@ -464,6 +426,7 @@
 }
 
 .dock-cover-btn {
+  position: relative;
   display: grid;
   place-items: center;
   width: 34px;
@@ -475,6 +438,29 @@
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   transition: transform 0.32s var(--ease-spring), background-color var(--dur-2) var(--ease);
+}
+
+/* v0.3.4 — playback progress ring on the play key itself (--ring-progress is
+   written by dock.js). Sits just outside the 34px key so it reads as a ring,
+   not a thicker border. */
+.dock-cover-btn::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--green) calc(var(--ring-progress, 0) * 1%),
+    rgba(255, 255, 255, 0.3) 0
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  pointer-events: none;
+}
+
+.dock-cover-btn__glyph {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
 
 .dock-cover-btn:hover {

@@ -37,6 +37,26 @@ function paint(value) {
   meta.setAttribute("content", color || (value === "dark" ? "#000000" : "#f5f5f7"));
 }
 
+/* Component colour transitions run with very different durations (the body
+ * eases its background over 0.52s, chips snap in 0.2s, glass panels animate
+ * their blur). Repainting while those are live makes the page look like it is
+ * changing theme in pieces. For one switch we therefore clamp every transition
+ * to "none", repaint, and restore the stylesheet two frames later. */
+let switchFrame = 0;
+
+function paintInstant(value) {
+  const el = document.documentElement;
+  el.classList.add("is-theme-switching");
+  paint(value);
+  if (switchFrame) cancelAnimationFrame(switchFrame);
+  switchFrame = requestAnimationFrame(() => {
+    switchFrame = requestAnimationFrame(() => {
+      switchFrame = 0;
+      el.classList.remove("is-theme-switching");
+    });
+  });
+}
+
 function emit() {
   const detail = { theme: current, mode };
   window.dispatchEvent(new CustomEvent("themechange", { detail }));
@@ -76,7 +96,7 @@ export const theme = {
       const next = resolve(mode);
       if (next === current) return;
       current = next;
-      paint(current);
+      paintInstant(current);
       emit();
     });
     return current;
@@ -98,7 +118,7 @@ export const theme = {
         /* storage may be unavailable; the theme still applies */
       }
     }
-    paint(current);
+    paintInstant(current);
     if (!silent) emit();
     return current;
   },

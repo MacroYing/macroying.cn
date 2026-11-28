@@ -9,9 +9,11 @@
     name         留言者名称，必填，最多 24 字
     content      留言内容（Markdown 原文），必填，最多 800 字
     is_displayed 是否展示在首页留言墙，默认 true
+    parent       回复的留言序号（0 起，可为空）。回复默认沿用被回复留言的展示状态。
 
   数据保存在 data/comments.json，结构与前端 data/comments.json 完全一致：
-    { "comments": [ { content, name, is_displayed, date } ] }
+    { "comments": [ { content, name, is_displayed, date, parent? } ] }
+  其中 parent 只在回复时出现，值是它回复的那条留言在数组中的序号。
 
   说明：这是按站点 README 记录的行为重写的兼容实现（原始 PHP 源码未能归档），
   接口字段与返回结构已对齐 assets/js/home/wall.js。
@@ -87,6 +89,13 @@ if ($method === 'POST') {
 
     $name = isset($input['name']) ? trim((string) $input['name']) : '';
     $content = isset($input['content']) ? trim((string) $input['content']) : '';
+    $parent = null;
+    if (array_key_exists('parent', $input) && $input['parent'] !== null && $input['parent'] !== '') {
+        if (!is_numeric($input['parent'])) {
+            rth_respond(array('ok' => false, 'error' => '回复目标无效。'), 400);
+        }
+        $parent = (int) $input['parent'];
+    }
     $displayed = array_key_exists('is_displayed', $input) ? $input['is_displayed'] : true;
     $displayed = !(
         $displayed === false ||
@@ -108,14 +117,29 @@ if ($method === 'POST') {
         rth_respond(array('ok' => false, 'error' => '留言内容不能超过 800 字。'), 400);
     }
 
+    $comments = rth_read_comments();
+
+    if ($parent !== null) {
+        if ($parent < 0 || $parent >= count($comments)) {
+            rth_respond(array('ok' => false, 'error' => '要回复的留言不存在。'), 400);
+        }
+        /* 没显式指定时，回复跟随被回复留言的首页展示状态。 */
+        if (!array_key_exists('is_displayed', $input)) {
+            $target = $comments[$parent];
+            $displayed = !(isset($target['is_displayed']) && $target['is_displayed'] === false);
+        }
+    }
+
     $comment = array(
         'content' => $content,
         'name' => $name,
         'is_displayed' => $displayed,
         'date' => date('Y-m-d'),
     );
+    if ($parent !== null) {
+        $comment['parent'] = $parent;
+    }
 
-    $comments = rth_read_comments();
     $comments[] = $comment;
 
     if (!rth_write_comments($comments)) {

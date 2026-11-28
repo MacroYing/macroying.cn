@@ -30,7 +30,7 @@ MacroYing 的个人站点 —— **只送大脑。**
 原生 HTML + CSS + ES Modules 写的静态站：没有构建步骤、没有框架、没有外部 CDN，
 字体、图片、音频全部自托管，国内可直接访问。
 
-当前版本 **v0.3.3**（构建日期 2026-11-18）。本仓库是从线上站点
+当前版本 **v0.3.4**（构建日期 2026-11-28）。本仓库是从线上站点
 <https://macroying.cn> 抓取归档的源码，抓取范围、改动与缺口见 [MIRROR-NOTES.md](MIRROR-NOTES.md)。
 
 ## 页面
@@ -63,10 +63,14 @@ MacroYing 的个人站点 —— **只送大脑。**
 │  └─ audio/bgm.mp3        背景音乐
 ├─ api/                    留言云函数（源码未归档，见 MIRROR-NOTES.md）
 ├─ docs/readme.rendered.html   线上站点 README 的渲染存档
+├─ tools/
+│  ├─ build_fonts.py       重新生成更纱黑体 SC 子集（通用规范汉字表 + GB2312）
+│  ├─ fonts/subset-chars.txt   子集用字表
+│  └─ sync-comments.ts     部署前同步线上留言
 └─ VERSION.txt             版本与部署自检清单
 ```
 
-共 84 个文件 / 约 6.4 MB。
+共 91 个文件 / 约 11 MB。
 
 ## 本地预览
 
@@ -88,15 +92,19 @@ npx serve .
 - **`changelog.json`** — `releases: [{ version, date, badge, summary, changes: [{ type, text }] }]`，
   `type` 支持「新增 / 改动 / 优化 / 修复」，关于页按类别着色展示。
 - **`data/photos.json`** — `photos: [{ location, description, date }]`，按日期从早到晚排列。
-- **`data/comments.json`** — `comments: [{ content, name, is_displayed, date }]`，
-  `is_displayed: false` 不出现在首页墙上，但仍会出现在「所有留言」窗口中。
+- **`data/comments.json`** — `comments: [{ content, name, is_displayed, date, parent? }]`，
+  `is_displayed: false` 不出现在首页墙上，但仍会出现在「所有留言」窗口中；
+  `parent` 是回复的留言序号（0 起），回复会显示在对方留言下方。
 
 ## 修改指引
 
 - **导航栏 / 页脚**：只在 `assets/js/core/components.js` 维护，所有页面自动同步。
 - **版本号 / 构建日期**：`assets/js/core/site.js`（关于页、终端 `version` 共用）；
   发版时同时更新 `changelog.json`、`VERSION.txt`，并把 HTML / JS 里的 `?v=` 参数统一改成新版本。
-- **留言弹窗**：结构与提交逻辑在 `assets/js/home/wall.js`，样式在 `assets/css/wall.css`。
+- **留言弹窗 / 回复**：结构与提交逻辑在 `assets/js/home/wall.js`，样式在 `assets/css/wall.css`；
+  回复数据由 `api/comment.php` 的 `parent` 字段写入。
+- **中文字体**：`tools/build_fonts.py` 用 `tools/fonts/subset-chars.txt` 重新生成
+  `assets/fonts/sarasa-gothic-sc-<字重>.woff2`（每个字重约 1.2 MB，需先准备完整 TTF）。
 - **颜色 / 圆角 / 动效曲线**：`assets/css/tokens.css`。
 - **图片**：直接替换 `assets/img/` 下的对应文件。
 - **中文字体**：正文使用更纱黑体 SC 的子集。改了中文文案后需重新生成子集，

@@ -255,13 +255,18 @@
   position: absolute;
   inset: 0;
   background: transparent;
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
-  backdrop-filter: blur(20px) saturate(145%);
-  transition: background-color 0.46s var(--ease);
+  /* v0.3.4: the blur ramps together with the dim tint. A constant blur on an
+     element that pops in looked like a hard cut when the dialog opened. */
+  -webkit-backdrop-filter: blur(0px) saturate(145%);
+  backdrop-filter: blur(0px) saturate(145%);
+  transition: background-color 0.3s var(--ease),
+    -webkit-backdrop-filter 0.3s var(--ease), backdrop-filter 0.3s var(--ease);
 }
 
 .wall-modal.is-open .wall-modal__backdrop {
   background: color-mix(in srgb, var(--bg) 52%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -281,9 +286,7 @@
   max-height: min(78dvh, 740px);
   border: 1px solid var(--glass-line);
   border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  -webkit-backdrop-filter: blur(34px) saturate(160%);
-  backdrop-filter: blur(34px) saturate(160%);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   opacity: 0;
@@ -1079,4 +1082,168 @@ html[data-theme="dark"] .switch__thumb {
   .wall-preview__foot {
     padding: 10px 14px 12px;
   }
+}
+
+/* ==========================================================================
+   v0.3.4 — replies
+   A reply is rendered as an indented row under its parent message; the reply
+   button sits at the end of the meta row, and the compose dialog shows a
+   removable "回复 @某人" chip above the fields.
+   ========================================================================== */
+
+.wall-msg--reply {
+  padding-left: 34px;
+}
+
+.wall-msg--reply .wall-msg__num {
+  width: 18px;
+  color: var(--accent);
+}
+
+.wall-msg__replyto {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.wall-msg__replyto svg {
+  flex: none;
+  opacity: 0.8;
+}
+
+.wall-msg__replyto strong {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.wall-msg__reply {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.7;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.wall-msg__reply:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.wall-msg__reply:active {
+  transform: scale(0.96);
+}
+
+.wall-reply-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.wall-reply-chip[hidden] {
+  display: none;
+}
+
+.wall-reply-chip svg {
+  flex: none;
+}
+
+.wall-reply-chip__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.wall-reply-chip__text strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.wall-reply-chip__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.wall-reply-chip__close:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   v0.3.4 — WinUI 3 style text fields
+   Fluent-style inputs: 4px corner, filled surface, 1px stroke, and a 2px
+   accent underline that grows in on focus (no glow ring, no pill shape).
+   ========================================================================== */
+
+.wall-field__input,
+.wall-search__input {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.5;
+  caret-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--line-strong);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease);
+}
+
+.wall-field__input:hover,
+.wall-search__input:hover {
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+}
+
+.wall-field__input:focus,
+.wall-search__input:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--line-strong);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.wall-field__input::placeholder,
+.wall-search__input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+.wall-search__input {
+  height: 36px;
+  padding: 0 12px;
+}
+
+.wall-field__area {
+  min-height: 104px;
+  padding: 8px 12px;
+  resize: vertical;
 }
