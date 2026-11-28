@@ -5,13 +5,17 @@
 :root {
   color-scheme: light;
 
+  /* 缺字回退链：更纱黑体没覆盖到的字符（生僻字、emoji 之外的部分），
+     优先落到设备上的优质中文黑体，而不是宋体 / 旧版雅黑。 */
   --font-sans: "Sarasa Gothic SC", "Sarasa Gothic", "更纱黑体 SC", "Sarasa UI SC",
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    "HarmonyOS Sans SC", "MiSans", "OPPO Sans", "Source Han Sans SC",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-logo: "Montserrat", var(--font-sans);
   --font-mono: "JetBrains Mono", "Sarasa Gothic SC", "Sarasa Gothic",
     "更纱黑体 SC", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono",
-    "Microsoft YaHei", monospace;
+    "HarmonyOS Sans SC", "MiSans", "Source Han Sans SC", "PingFang SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", monospace;
 
   --container: 1080px;
   --container-wide: 1200px;

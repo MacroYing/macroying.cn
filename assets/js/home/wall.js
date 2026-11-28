@@ -880,6 +880,23 @@ export async function init() {
 
   /* --------------------------------------------------------------- kickoff */
 
+  /* 生僻字所在的字体分包要等页面真的渲染到它才会下载，包到达后这段文字的
+     字形宽度会变，贴纸尺寸随之改变。再测一次，把变化吸收进布局里，
+     避免贴纸互相压住或者顶出边框。 */
+  let fontRelayoutFrame = 0;
+  const relayoutOnFonts = () => {
+    if (fontRelayoutFrame) return;
+    fontRelayoutFrame = requestAnimationFrame(() => {
+      fontRelayoutFrame = 0;
+      if (!notes.length) return;
+      safePlaceNotes();
+    });
+  };
+
+  if (document.fonts) {
+    document.fonts.ready.then(relayoutOnFonts).catch(() => {});
+    document.fonts.addEventListener?.("loadingdone", relayoutOnFonts);
+  }
+
   renderAll();
-  document.fonts?.ready.then(safePlaceNotes).catch(() => {});
 }

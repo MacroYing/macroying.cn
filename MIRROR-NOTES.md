@@ -1,7 +1,7 @@
 # macroying.cn 站点点镜像说明
 
 - 抓取时间：2026-11-22（Asia/Shanghai）
-- 来源：https://macroying.cn/（托管平台 retinbox / cdn.rthe.cn）
+- 来源：https://macroying.cn/（托管平台：热铁盒 / Retinbox 网页托管）
 - 站点版本：v0.3.3，构建日期 2026-11-18（见 VERSION.txt、assets/js/core/site.js）
 
 ## 已抓取（本地可独立运行）
@@ -37,7 +37,7 @@
 
 ## 对文件做过的改动
 
-- 所有 `https://cdn.rthe.cn/cached-<hash>/macroying.cn/...` 绝对地址
+- 所有托管平台 CDN 的 `cached-<hash>/macroying.cn/...` 绝对地址
   改写为站内相对路径（`assets/...`），因此不依赖原 CDN。
 - 页面里指向 `https://macroying.cn/...` 的绝对链接改写为根相对路径。
 - 去掉文件名上的 `?v=0.3.3` 查询串（内容不变），其余内容保持原样。

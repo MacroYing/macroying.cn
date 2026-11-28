@@ -87,7 +87,7 @@ npx serve .
 
 ## 部署
 
-站点托管在**热铁盒网页托管**，域名 `macroying.cn`（CNAME → `macroying.cn.cname.rthe.cn`），
+站点托管在**热铁盒网页托管**，域名 `macroying.cn`（解析到热铁盒控制台给出的 CNAME 目标），
 通过 GitHub Actions 自动部署：推送到 `main` 即发布，也可在 Actions 页手动触发。
 
 - 部署配置：`rth-host.json`（`outdir` 为仓库根目录，`site` 为 `macroying.cn`）
