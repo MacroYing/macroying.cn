@@ -564,7 +564,9 @@ export async function init() {
 
     notes = Array.from(notesHost.querySelectorAll("[data-wall-note]"));
     noteValues = notes.map((_, index) => noteProps(index));
-    totalLabel.textContent = `共 ${visible.length} 条`;
+    /* Count every message (including replies and ones not pinned to the wall),
+       so the header matches the "所有留言" total instead of only the notes. */
+    totalLabel.textContent = `共 ${comments.length} 条`;
 
     safePlaceNotes();
   }

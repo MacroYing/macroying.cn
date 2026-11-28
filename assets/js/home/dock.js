@@ -23,10 +23,10 @@
  *   The album therefore keeps the same 17px radius in both states — a rounded
  *   rectangle whose corners are exactly R_outer − gap from the dock frame. It is
  *   never scaled, so the FLIP between states is a pure translation.
- *   v0.3.4: the cover no longer has a border/ring. In the compact and expanded
- *   states playback progress is drawn around the central play key instead
- *   (dock.css feeds --ring-progress from setRingRatio); state A keeps the big
- *   circular ring button.
+ *   v0.4.0: there is a single play key for every state. It FLIPs from the
+ *   right-hand ring position (state A) onto the album cover (states B / menu)
+ *   with the same spring/duration as the album, so playback control never
+ *   disappears and reappears. The cover itself has no border or ring.
  *
  * The single shared `audio` singleton from ../core/audio.js is the only audio
  * source. Nothing starts playing on load — playback always needs a gesture.
@@ -69,10 +69,11 @@ let sectionBtn = null;
 let sectionLabel = null;
 let pageLabel = null;
 let menu = null;
-let ringBtn = null;
-let ringIcon = null;
-let ringBar = null;
-let coverBtn = null;
+let playBtn = null;
+let playIcon = null;
+let playBar = null;
+let slotPlayA = null;
+let slotPlayB = null;
 let trackTitle = null;
 let trackArtist = null;
 let floatTitle = null;
@@ -133,13 +134,7 @@ function template() {
           <p class="dock-meta__title" data-track-title>${escapeHTML(TRACK.title)}</p>
           <p class="dock-meta__artist" data-track-artist>${escapeHTML(TRACK.artist)}</p>
         </div>
-        <button class="dock-ring" type="button" data-ring aria-label="播放背景音乐" aria-pressed="false">
-          <svg class="dock-ring__svg" viewBox="0 0 48 48" aria-hidden="true">
-            <circle class="dock-ring__track" cx="24" cy="24" r="${RING_RADIUS}"></circle>
-            <circle class="dock-ring__bar" cx="24" cy="24" r="${RING_RADIUS}" data-ring-bar></circle>
-          </svg>
-          <span class="dock-ring__icon" data-ring-icon></span>
-        </button>
+        <span class="dock-slot dock-slot--play" data-slot-play-a aria-hidden="true"></span>
       </div>
 
       <div class="dock-row dock-row--b" data-row-b>
@@ -161,15 +156,26 @@ function template() {
         <div class="dock-disc" data-disc>
           <img class="dock-disc__img" data-album-img src="assets/img/album.jpg"
             alt="${escapeHTML(TRACK.title)} 专辑封面" width="720" height="720" draggable="false" />
-          <!-- v0.3.4: no frame around the cover. The progress ring lives on the
-               central play key instead of tracing the album border. -->
-          <div class="dock-disc__overlay">
-            <button class="dock-cover-btn" type="button" data-cover-btn aria-label="播放背景音乐">
-              <span class="dock-cover-btn__glyph" data-cover-glyph></span>
-            </button>
+          <!-- v0.4.0: no frame around the cover; the shared play key lands
+               here when the dock is compact. -->
+          <div class="dock-disc__overlay" data-disc-overlay>
+            <span class="dock-slot dock-slot--cover" data-slot-play-b aria-hidden="true"></span>
           </div>
         </div>
       </div>
+
+      <!-- v0.4.0: ONE play control for both dock states. It FLIPs from the
+           right-hand ring of the player (state A) onto the album cover
+           (states B / menu) instead of two buttons swapping abruptly. -->
+      <button class="dock-play" type="button" data-play aria-label="播放背景音乐" aria-pressed="false">
+        <span class="dock-play__inner">
+          <svg class="dock-play__ring" viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="dock-play__track" cx="24" cy="24" r="${RING_RADIUS}"></circle>
+            <circle class="dock-play__bar" cx="24" cy="24" r="${RING_RADIUS}" data-play-bar></circle>
+          </svg>
+          <span class="dock-play__icon" data-play-icon></span>
+        </span>
+      </button>
     </div>
 
     <div class="dock-hint" data-hint role="status" aria-live="polite" aria-hidden="true">
@@ -239,6 +245,42 @@ function positionAlbum(immediate = false) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Play key placement (single control, FLIPs between ring slot and cover)      */
+/* -------------------------------------------------------------------------- */
+
+const PLAY_BASE = 48; // CSS width/height of .dock-play; state B scales it down
+
+function positionPlay(immediate = false) {
+  if (!playBtn || !bar) return;
+  const barRect = bar.getBoundingClientRect();
+  const style = getComputedStyle(bar);
+  const borderLeft = parseFloat(style.borderLeftWidth) || 0;
+  const borderTop = parseFloat(style.borderTopWidth) || 0;
+  // Where the key has to land. State A uses its ring slot in row A; state B /
+  // menu must use the row-B album slot — slotPlayB lives inside the album,
+  // which is mid-FLIP at this point, so measuring it would read the old
+  // position and drop the key where the album came from.
+  const anchor = state === "a" ? slotPlayA : slotB;
+  const sizeEl = state === "a" ? slotPlayA : slotPlayB;
+  if (!anchor || !sizeEl) return;
+  const rect = anchor.getBoundingClientRect();
+  if (rect.width < 1 || rect.height < 1) return;
+  const scale = (sizeEl.offsetWidth || PLAY_BASE) / PLAY_BASE;
+  const x = rect.left + rect.width / 2 - (barRect.left + borderLeft) - PLAY_BASE / 2;
+  const y = rect.top + rect.height / 2 - (barRect.top + borderTop) - PLAY_BASE / 2;
+  const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+  if (immediate) {
+    playBtn.style.transition = "none";
+    playBtn.style.transform = transform;
+    void playBtn.offsetWidth; // commit the un-transitioned value
+    playBtn.style.transition = "";
+  } else {
+    playBtn.style.transform = transform;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* State machine (A ↔ B ↔ expanded menu)                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -259,6 +301,7 @@ function setState(next, { immediate = false } = {}) {
   const toRect = bar.getBoundingClientRect();
   const shrinking = toRect.height < fromRect.height - 4;
   positionAlbum(instant);
+  positionPlay(instant);
 
   if (!instant) {
     const widthAnimation = bar.animate(
@@ -546,10 +589,7 @@ function setPageLabel() {
 
 function setRingRatio(ratio) {
   const value = clamp(ratio, 0, 1);
-  if (ringBar) ringBar.style.strokeDashoffset = String(RING_CIRC * (1 - value));
-  // Compact/expanded dock: the ring is painted around the central play key by
-  // dock.css, driven by this custom property.
-  if (coverBtn) coverBtn.style.setProperty("--ring-progress", (value * 100).toFixed(2));
+  if (playBar) playBar.style.strokeDashoffset = String(RING_CIRC * (1 - value));
 }
 
 function syncProgress() {
@@ -576,19 +616,17 @@ function updateTrack() {
   const label = audio.playing
     ? `暂停背景音乐：${TRACK.title}`
     : `播放背景音乐：${TRACK.title}`;
-  if (coverBtn) coverBtn.setAttribute("aria-label", label);
+  if (playBtn) playBtn.setAttribute("aria-label", label);
 }
 
 function updateControls() {
-  if (!root || !ringBtn) return;
+  if (!root || !playBtn) return;
   const playing = audio.playing;
   const iconName = playing ? "pause" : "play_arrow";
   root.classList.toggle("is-playing", playing);
-  ringIcon.innerHTML = icon(iconName, { size: 22 });
-  const glyph = coverBtn.querySelector("[data-cover-glyph]");
-  if (glyph) glyph.innerHTML = icon(iconName, { size: 20 });
-  ringBtn.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
-  ringBtn.setAttribute("aria-pressed", String(playing));
+  if (playIcon) playIcon.innerHTML = icon(iconName, { size: 22 });
+  playBtn.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
+  playBtn.setAttribute("aria-pressed", String(playing));
   updateTrack();
 }
 
@@ -615,7 +653,7 @@ function seekBy(seconds) {
 /* -------------------------------------------------------------------------- */
 
 function ratioFromPointer(event) {
-  const rect = ringBtn.getBoundingClientRect();
+  const rect = playBtn.getBoundingClientRect();
   const dx = event.clientX - (rect.left + rect.width / 2);
   const dy = event.clientY - (rect.top + rect.height / 2);
   let angle = Math.atan2(dx, -dy); // 0 at 12 o'clock, positive clockwise
@@ -635,11 +673,11 @@ function ensureMetadata() {
 function endScrub(event) {
   if (!scrub.active) return;
   scrub.active = false;
-  if (ringBtn) ringBtn.classList.remove("is-holding");
+  if (playBtn) playBtn.classList.remove("is-holding");
   if (root) root.classList.remove("is-scrubbing");
-  if (scrub.pointerId >= 0 && ringBtn) {
+  if (scrub.pointerId >= 0 && playBtn) {
     try {
-      ringBtn.releasePointerCapture(scrub.pointerId);
+      playBtn.releasePointerCapture(scrub.pointerId);
     } catch (err) {
       /* pointer already released */
     }
@@ -665,7 +703,7 @@ function endScrub(event) {
 }
 
 function bindRing() {
-  ringBtn.addEventListener("pointerdown", (event) => {
+  playBtn.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     scrub.active = true;
     scrub.moved = false;
@@ -673,9 +711,9 @@ function bindRing() {
     scrub.pointerId = event.pointerId;
     scrub.startX = event.clientX;
     scrub.startY = event.clientY;
-    ringBtn.classList.add("is-holding");
+    playBtn.classList.add("is-holding");
     try {
-      ringBtn.setPointerCapture(event.pointerId);
+      playBtn.setPointerCapture(event.pointerId);
     } catch (err) {
       /* capture may be unavailable */
     }
@@ -683,7 +721,7 @@ function bindRing() {
     hideHint();
   });
 
-  ringBtn.addEventListener("pointermove", (event) => {
+  playBtn.addEventListener("pointermove", (event) => {
     if (!scrub.active || event.pointerId !== scrub.pointerId) return;
     if (!scrub.moved) {
       if (Math.hypot(event.clientX - scrub.startX, event.clientY - scrub.startY) < 5) return;
@@ -696,13 +734,13 @@ function bindRing() {
     audio.seekRatio(ratio);
   });
 
-  on(ringBtn, "pointerup", endScrub);
-  on(ringBtn, "pointercancel", endScrub);
-  on(ringBtn, "lostpointercapture", () => {
+  on(playBtn, "pointerup", endScrub);
+  on(playBtn, "pointercancel", endScrub);
+  on(playBtn, "lostpointercapture", () => {
     if (scrub.active) endScrub();
   });
 
-  ringBtn.addEventListener("click", () => {
+  playBtn.addEventListener("click", () => {
     if (scrub.ignoreClick) {
       scrub.ignoreClick = false;
       return;
@@ -710,7 +748,7 @@ function bindRing() {
     togglePlay();
   });
 
-  ringBtn.addEventListener("keydown", (event) => {
+  playBtn.addEventListener("keydown", (event) => {
     const step = event.shiftKey ? 15 : 5;
     if (event.key === "ArrowRight" || event.key === "ArrowUp") {
       event.preventDefault();
@@ -850,7 +888,18 @@ function bindCover() {
   album.addEventListener("focusout", (event) => {
     if (!album.contains(event.relatedTarget)) root.classList.remove("is-cover-hover");
   });
-  coverBtn.addEventListener("click", () => togglePlay());
+  /* The play key floats above the album: keep the cover scrim while it is
+     hovered, and let a tap on the rest of the cover toggle playback too. */
+  playBtn.addEventListener("pointerenter", () => {
+    if (isCompact()) root.classList.add("is-cover-hover");
+  });
+  playBtn.addEventListener("pointerleave", () => {
+    if (!album.matches(":hover")) root.classList.remove("is-cover-hover");
+  });
+  album.addEventListener("click", (event) => {
+    if (!isCompact() || event.target.closest("[data-play]")) return;
+    togglePlay();
+  });
 }
 
 function bindAudio() {
@@ -927,10 +976,11 @@ function resolveRefs() {
   sectionLabel = $("[data-section-label]", root);
   pageLabel = $("[data-page-label]", root);
   menu = $("[data-menu]", root);
-  ringBtn = $("[data-ring]", root);
-  ringIcon = $("[data-ring-icon]", root);
-  ringBar = $("[data-ring-bar]", root);
-  coverBtn = $("[data-cover-btn]", root);
+  playBtn = $("[data-play]", root);
+  playIcon = $("[data-play-icon]", root);
+  playBar = $("[data-play-bar]", root);
+  slotPlayA = $("[data-slot-play-a]", root);
+  slotPlayB = $("[data-slot-play-b]", root);
   trackTitle = $("[data-track-title]", root);
   trackArtist = $("[data-track-artist]", root);
   floatTitle = $("[data-float-title]", root);
@@ -945,6 +995,7 @@ function syncLayout() {
   if (PAGE === "about") updateAbout();
   onScrollFrame();
   positionAlbum(true);
+  positionPlay(true);
 }
 
 function watchAbout() {
@@ -989,7 +1040,7 @@ export async function init() {
   setPageLabel();
 
   // Progress rings: circumference once, then progress only moves the offset.
-  ringBar.style.strokeDasharray = String(RING_CIRC);
+  playBar.style.strokeDasharray = String(RING_CIRC);
   setRingRatio(0);
   updateControls();
 
@@ -1018,6 +1069,7 @@ export async function init() {
   }
 
   positionAlbum(true);
+  positionPlay(true);
   mounted = true;
 
   requestAnimationFrame(() => {
@@ -1045,6 +1097,7 @@ export async function init() {
     if (PAGE === "about") updateAbout();
     onScrollFrame();
     positionAlbum(true);
+    positionPlay(true);
   }, 140);
   on(window, "resize", onResize, { passive: true });
 
@@ -1062,7 +1115,12 @@ export async function init() {
     on(window, "load", syncLayout);
   }
   on(window, "app:ready", syncLayout);
-  document.fonts?.ready.then(() => positionAlbum(true)).catch(() => {});
+  document.fonts?.ready
+    .then(() => {
+      positionAlbum(true);
+      positionPlay(true);
+    })
+    .catch(() => {});
 
   // QA helper (mirrors the ?theme= one): ?dock=b|menu|hover scrolls past the
   // hero (home) or to the changelog (about) and forces a state so headless

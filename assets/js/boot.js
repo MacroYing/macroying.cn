@@ -12,11 +12,11 @@ import { terminal } from "./core/terminal.js";
    files referenced from HTML get a fresh URL per deploy, nested modules keep
    their URL. They are therefore requested with the release tag below, so the
    browser and the CDN pick up the new copies. */
-import { initDonate } from "./core/donate-modal.js?v=0.3.4";
+import { initDonate } from "./core/donate-modal.js?v=0.4.0";
 import { isTouchDevice } from "./core/dom.js";
 
 /* Bump together with the matching `?v=` in the modules that import site.js. */
-const ASSET_VERSION = "0.3.4";
+const ASSET_VERSION = "0.4.0";
 
 const root = document.documentElement;
 const touch = isTouchDevice();

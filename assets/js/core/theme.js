@@ -40,21 +40,27 @@ function paint(value) {
 /* Component colour transitions run with very different durations (the body
  * eases its background over 0.52s, chips snap in 0.2s, glass panels animate
  * their blur). Repainting while those are live makes the page look like it is
- * changing theme in pieces. For one switch we therefore clamp every transition
- * to "none", repaint, and restore the stylesheet two frames later. */
-let switchFrame = 0;
+ * changing theme in pieces, while repainting with every transition disabled
+ * looks like a hard cut. v0.4.0: for one switch every element is put on the
+ * SAME short colour transition (see base.css), so the whole page cross-fades
+ * together and the class is dropped once the fade has finished. */
+const SWITCH_MS = 420;
+let switchTimer = 0;
 
-function paintInstant(value) {
+function paintAnimated(value) {
   const el = document.documentElement;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) {
+    paint(value);
+    return;
+  }
   el.classList.add("is-theme-switching");
   paint(value);
-  if (switchFrame) cancelAnimationFrame(switchFrame);
-  switchFrame = requestAnimationFrame(() => {
-    switchFrame = requestAnimationFrame(() => {
-      switchFrame = 0;
-      el.classList.remove("is-theme-switching");
-    });
-  });
+  window.clearTimeout(switchTimer);
+  switchTimer = window.setTimeout(() => {
+    switchTimer = 0;
+    el.classList.remove("is-theme-switching");
+  }, SWITCH_MS + 60);
 }
 
 function emit() {
@@ -96,7 +102,7 @@ export const theme = {
       const next = resolve(mode);
       if (next === current) return;
       current = next;
-      paintInstant(current);
+      paintAnimated(current);
       emit();
     });
     return current;
@@ -118,7 +124,7 @@ export const theme = {
         /* storage may be unavailable; the theme still applies */
       }
     }
-    paintInstant(current);
+    paintAnimated(current);
     if (!silent) emit();
     return current;
   },

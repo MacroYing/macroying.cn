@@ -36,14 +36,19 @@ body {
   transition: background-color var(--dur-3) var(--ease), color var(--dur-3) var(--ease);
 }
 
-/* Theme switch (theme.js adds this class for two frames): every component must
-   repaint in the same frame, otherwise their individual transitions make the
-   page look like it is changing theme piece by piece. */
+/* Theme switch (theme.js adds this class during a switch): every component is
+   forced onto the same short colour transition, so the whole page cross-fades
+   as one instead of repainting in pieces or cutting hard. Transforms/opacity
+   are intentionally not in this list — they keep their own curves. */
 html.is-theme-switching,
 html.is-theme-switching *,
 html.is-theme-switching *::before,
 html.is-theme-switching *::after {
-  transition: none !important;
+  transition-property: background-color, color, border-color, box-shadow, fill,
+    stroke, outline-color, text-decoration-color !important;
+  transition-duration: 0.42s !important;
+  transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+  transition-delay: 0s !important;
 }
 
 body.is-locked {
