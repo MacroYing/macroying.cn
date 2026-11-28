@@ -24,6 +24,8 @@ const DATA_URL = "data/comments.json";
 const MAX_NOTES = 12;
 const NAME_LIMIT = 24;
 const CONTENT_LIMIT = 800;
+/* The site owner's messages get a 「站主」 badge next to the name. */
+const OWNER_NAME = "MacroYing";
 
 const LAYOUT_SEED = 0x5eed1a7;
 
@@ -135,6 +137,15 @@ function mulberry32(seed) {
 }
 
 /* Stable-ish randomness per message, so a resize does not shuffle the wall. */
+function isOwnerName(name) {
+  return String(name || "").trim().toLowerCase() === OWNER_NAME.toLowerCase();
+}
+
+/** Small badge rendered after the author name on the wall and in the list. */
+function ownerBadge(comment) {
+  return isOwnerName(comment.name) ? '<span class="wall-owner">站主</span>' : "";
+}
+
 function noteProps(index) {
   const random = mulberry32(9001 + index * 733);
   const size = 15 + random() * 7; // 15 – 22px
@@ -152,7 +163,7 @@ function noteMarkup(comment, index) {
       data-comment-id="${comment.id}"
       style="--fs:${props.size.toFixed(2)};--rot:${props.rot.toFixed(2)}deg;--i:${index}">
       <div class="wall-note__text">${renderMarkdown(comment.content)}</div>
-      <span class="wall-note__name">— ${escapeHTML(comment.name)}</span>
+      <span class="wall-note__name">— ${escapeHTML(comment.name)}${ownerBadge(comment)}</span>
     </div>`;
 }
 
@@ -173,7 +184,7 @@ function messageMarkup(comment, position, { reply = true } = {}) {
         ${replyTo}
         <div class="wall-msg__text">${renderMarkdown(comment.content)}</div>
         <p class="wall-msg__meta">
-          <span class="wall-msg__name">— ${escapeHTML(comment.name)}</span>
+          <span class="wall-msg__name">— ${escapeHTML(comment.name)}${ownerBadge(comment)}</span>
           ${comment.dateLabel ? `<span class="wall-msg__sep" aria-hidden="true">·</span><span class="wall-msg__date">${escapeHTML(comment.dateLabel)}</span>` : ""}
           ${replyButton}
         </p>

@@ -1247,3 +1247,22 @@ html[data-theme="dark"] .switch__thumb {
   padding: 8px 12px;
   resize: vertical;
 }
+
+/* v0.3.4 — 「站主」badge after the owner's name (wall notes + message list). */
+.wall-owner {
+  display: inline-flex;
+  align-items: center;
+  height: 1.55em;
+  margin-left: 5px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  vertical-align: 0.06em;
+  white-space: nowrap;
+}
