@@ -91,16 +91,21 @@ npx serve .
 通过 GitHub Actions 自动部署：推送到 `main` 即发布，也可在 Actions 页手动触发。
 
 - 部署配置：`rth-host.json`（`outdir` 为仓库根目录，`site` 为 `macroying.cn`）
-- 工作流：`.github/workflows/deploy.yml`，使用 `rthsoftware/host-auto-deploy`，从仓库 Secret
-  `RTH_API_KEY`（热铁盒 API 密钥）取凭据
-- 本地手动部署：`deno -Ar https://host.retiehe.com/cli deploy`（需要 `RTH_API_KEY` 环境变量）
+- 工作流：`.github/workflows/deploy.yml`
+  1. `actions/checkout` 拉取仓库
+  2. `deno run -A tools/sync-comments.ts` 先抓一次线上留言写回 `data/comments.json`，
+     避免部署把云函数新写入的留言覆盖掉（抓取失败时保留仓库版本，不阻断部署）
+  3. `deno -Ar https://host.retiehe.com/cli deploy` 上传站点，凭据来自仓库 Secret
+     `RTH_API_KEY`（热铁盒 API 密钥）
+- 本地手动部署：先 `deno run -A tools/sync-comments.ts`，再
+  `RTH_API_KEY=... deno -Ar https://host.retiehe.com/cli deploy`
 
 也可以部署到任意静态托管（对象存储 / CDN / 静态服务器），没有构建步骤需要生成。
 
 留言功能依赖 `api/comment.php`（PHP 云函数，读写 `data/comments.json`）。注意：
 
-- 自动部署会把仓库里的 `data/comments.json` 覆盖上线，**每次推送都会把留言数据重置为该文件的版本**。
-  合并前请先拉取线上最新留言再提交。
+- 自动部署会用仓库里的 `data/comments.json` 覆盖线上文件；工作流已内置部署前同步线上留言的步骤，
+  正常情况下不会丢留言。手动用 CLI 部署时请记得先运行 `tools/sync-comments.ts`。
 - 换成纯静态托管时，读取会回退到静态 `data/comments.json`，提交不可用，需要自备
   Serverless Function / 留言服务（如 Giscus）替换 `assets/js/home/wall.js` 里的接口调用。
 

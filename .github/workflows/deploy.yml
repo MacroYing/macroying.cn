@@ -12,7 +12,15 @@ jobs:
       image: shangzheny/rth-host-helper:latest
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync live comments to data/comments.json
+        run: deno run -A tools/sync-comments.ts
+        env:
+          COMMENTS_URL: https://macroying.cn/api/comment.php
+
       - name: Deploy to Retinbox Web Hosting
-        uses: rthsoftware/host-auto-deploy@master
+        run: deno -Ar https://host.retiehe.com/cli deploy
         env:
           RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
