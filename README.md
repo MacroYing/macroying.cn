@@ -87,12 +87,22 @@ npx serve .
 
 ## 部署
 
-纯静态托管即可（任意静态服务器 / 对象存储 / CDN），没有构建产物需要生成。
+站点托管在**热铁盒网页托管**，域名 `macroying.cn`（CNAME → `macroying.cn.cname.rthe.cn`），
+通过 GitHub Actions 自动部署：推送到 `main` 即发布，也可在 Actions 页手动触发。
 
-留言功能依赖 `api/comment.php`（PHP 云函数，读写 `data/comments.json`）。换成纯静态托管时：
+- 部署配置：`rth-host.json`（`outdir` 为仓库根目录，`site` 为 `macroying.cn`）
+- 工作流：`.github/workflows/deploy.yml`，使用 `rthsoftware/host-auto-deploy`，从仓库 Secret
+  `RTH_API_KEY`（热铁盒 API 密钥）取凭据
+- 本地手动部署：`deno -Ar https://host.retiehe.com/cli deploy`（需要 `RTH_API_KEY` 环境变量）
 
-- 读取 → 自动回退到静态 `data/comments.json`，只读；
-- 提交 → 不可用，需要自备 Serverless Function / 留言服务（如 Giscus）替换 `assets/js/home/wall.js` 里的接口调用。
+也可以部署到任意静态托管（对象存储 / CDN / 静态服务器），没有构建步骤需要生成。
+
+留言功能依赖 `api/comment.php`（PHP 云函数，读写 `data/comments.json`）。注意：
+
+- 自动部署会把仓库里的 `data/comments.json` 覆盖上线，**每次推送都会把留言数据重置为该文件的版本**。
+  合并前请先拉取线上最新留言再提交。
+- 换成纯静态托管时，读取会回退到静态 `data/comments.json`，提交不可用，需要自备
+  Serverless Function / 留言服务（如 Giscus）替换 `assets/js/home/wall.js` 里的接口调用。
 
 本仓库**未启用 GitHub Pages**。
 

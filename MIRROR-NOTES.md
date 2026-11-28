@@ -24,6 +24,8 @@
 
 1. **api/comment.php 源码**——托管平台把 PHP 当云函数执行，只返回 JSON。
    已把接口的实际响应存为 `api/comment.get.json` 作为样例。
+   现在的 `api/comment.php` 是按站点 README 记录的行为（GET 返回 `{comments}`、POST 校验
+   名称 24 字 / 内容 800 字后追加）**重写的兼容实现**，接口字段与 `assets/js/home/wall.js` 对齐。
 2. **tools/build_font_chunks.py 等 tools/ 下脚本**——服务器执行这些文件，
    直接请求返回 500，拿不到源码。
 3. **README.md 原始 Markdown**——托管平台把 Markdown 渲染成 HTML 页面返回，
