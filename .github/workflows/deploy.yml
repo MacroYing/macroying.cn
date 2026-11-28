@@ -24,15 +24,6 @@ jobs:
           COMMENTS_URL: https://macroying.cn/api/comment.php
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Debug workspace git state
-        if: always()
-        continue-on-error: true
-        run: |
-          echo "pwd=$(pwd)"
-          echo "GITHUB_WORKSPACE=${GITHUB_WORKSPACE:-}"
-          ls -d .git 2>&1 || echo "no .git in pwd"
-          ls -d "$GITHUB_WORKSPACE/.git" 2>&1 || echo "no .git in workspace"
-
       - name: Deploy to Retinbox Web Hosting
         run: deno -Ar https://host.retiehe.com/cli deploy
         env:
