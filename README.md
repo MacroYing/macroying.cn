@@ -1,37 +1,28 @@
 # macroying.cn
 
 <p align="center">
-  <a href="https://github.com/MacroYing/macroying.cn"><img alt="GitHub stars" src="https://img.shields.io/github/stars/MacroYing/macroying.cn?style=plastic&logo=github&label=%E6%98%9F%E6%A0%87&color=yellow"></a>
-  <a href="https://github.com/MacroYing/macroying.cn"><img alt="GitHub forks" src="https://img.shields.io/github/forks/MacroYing/macroying.cn?style=plastic&logo=github&label=%E5%A4%8D%E5%88%BB&color=blue"></a>
-  <a href="https://github.com/MacroYing/macroying.cn"><img alt="GitHub watchers" src="https://img.shields.io/github/watchers/MacroYing/macroying.cn?style=plastic&logo=github&label=%E5%85%B3%E6%B3%A8&color=blue"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/MacroYing/macroying.cn?style=plastic&label=%E8%AE%B8%E5%8F%AF%E8%AF%81&color=green"></a>
-  <a href="https://github.com/MacroYing/macroying.cn"><img alt="Repo size" src="https://img.shields.io/github/repo-size/MacroYing/macroying.cn?style=plastic&logo=github&label=%E4%BB%93%E5%BA%93%E5%A4%A7%E5%B0%8F&color=purple"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/graphs/contributors"><img alt="Contributors" src="https://img.shields.io/github/contributors/MacroYing/macroying.cn?style=plastic&label=%E8%B4%A1%E7%8C%AE%E8%80%85&color=green"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/MacroYing/macroying.cn/main?style=plastic&logo=git&label=%E6%9C%80%E5%90%8E%E6%8F%90%E4%BA%A4&color=grey"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/graphs/commit-activity"><img alt="Commit activity" src="https://img.shields.io/github/commit-activity/m/MacroYing/macroying.cn?style=plastic&logo=git&label=%E6%8F%90%E4%BA%A4%E9%A2%91%E7%8E%87&color=grey"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=2563eb&label=Stars"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/forks"><img alt="Forks" src="https://img.shields.io/github/forks/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=2563eb&label=Forks"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/watchers"><img alt="Watchers" src="https://img.shields.io/github/watchers/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=2563eb&label=Watchers"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/graphs/contributors"><img alt="Contributors" src="https://img.shields.io/github/contributors/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=2563eb&label=Contributors"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/issues"><img alt="Issues" src="https://img.shields.io/github/issues/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=2563eb&label=Issues"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/pulls"><img alt="Pull Requests" src="https://img.shields.io/github/issues-pr/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=2563eb&label=Pull%20Requests"></a>
 </p>
+
 <p align="center">
-  <a href="https://macroying.cn"><img alt="Version" src="https://img.shields.io/badge/dynamic/json?style=plastic&url=https%3A%2F%2Fraw.githubusercontent.com%2FMacroYing%2Fmacroying.cn%2Fmain%2Fchangelog.json&query=%24.releases%5B0%5D.version&label=%E6%AD%A3%E5%BC%8F%E7%89%88&color=brightgreen&logo=github"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/blob/main/changelog.json"><img alt="Build date" src="https://img.shields.io/badge/dynamic/json?style=plastic&url=https%3A%2F%2Fraw.githubusercontent.com%2FMacroYing%2Fmacroying.cn%2Fmain%2Fchangelog.json&query=%24.releases%5B0%5D.date&label=%E6%9E%84%E5%BB%BA%E6%97%A5%E6%9C%9F&color=lightgrey"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/blob/main/changelog.json"><img alt="Releases" src="https://img.shields.io/badge/dynamic/json?style=plastic&url=https%3A%2F%2Fraw.githubusercontent.com%2FMacroYing%2Fmacroying.cn%2Fmain%2Fchangelog.json&query=%24.releases.length&label=%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95&color=orange"></a>
-  <a href="https://macroying.cn"><img alt="Comments" src="https://img.shields.io/badge/dynamic/json?style=plastic&url=https%3A%2F%2Fraw.githubusercontent.com%2FMacroYing%2Fmacroying.cn%2Fmain%2Fdata%2Fcomments.json&query=%24.comments.length&label=%E7%95%99%E8%A8%80&color=blue&cacheSeconds=300"></a>
-  <a href="https://macroying.cn"><img alt="Photos" src="https://img.shields.io/badge/dynamic/json?style=plastic&url=https%3A%2F%2Fraw.githubusercontent.com%2FMacroYing%2Fmacroying.cn%2Fmain%2Fdata%2Fphotos.json&query=%24.photos.length&label=%E7%85%A7%E7%89%87&color=purple&cacheSeconds=600"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://img.shields.io/github/actions/workflow/status/MacroYing/macroying.cn/deploy.yml?style=plastic&label=%E8%87%AA%E5%8A%A8%E9%83%A8%E7%BD%B2&branch=main"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/blob/main/changelog.json"><img alt="Version" src="https://img.shields.io/badge/dynamic/json?style=flat-square&url=https%3A%2F%2Fraw.githubusercontent.com%2FMacroYing%2Fmacroying.cn%2Fmain%2Fchangelog.json&query=%24.releases%5B0%5D.version&labelColor=0d1117&color=7c3aed&label=Version"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/blob/main/changelog.json"><img alt="Build" src="https://img.shields.io/badge/dynamic/json?style=flat-square&url=https%3A%2F%2Fraw.githubusercontent.com%2FMacroYing%2Fmacroying.cn%2Fmain%2Fchangelog.json&query=%24.releases%5B0%5D.date&labelColor=0d1117&color=7c3aed&label=Build"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/MacroYing/macroying.cn/main?style=flat-square&labelColor=0d1117&color=7c3aed&label=Last%20Commit"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/graphs/commit-activity"><img alt="Commits per year" src="https://img.shields.io/github/commit-activity/y/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=7c3aed&label=Commits%2FYear"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=7c3aed&label=License"></a>
+  <a href="https://github.com/MacroYing/macroying.cn"><img alt="Repo size" src="https://img.shields.io/github/repo-size/MacroYing/macroying.cn?style=flat-square&labelColor=0d1117&color=7c3aed&label=Size"></a>
 </p>
+
 <p align="center">
-  <img alt="Tech" src="https://img.shields.io/badge/%E6%8A%80%E6%9C%AF%E6%A0%88-%E5%8E%9F%E7%94%9F%20HTML%20%C2%B7%20CSS%20%C2%B7%20ES%20Modules-blue?style=plastic&logo=html5">
-  <img alt="No build" src="https://img.shields.io/badge/%E6%9E%84%E5%BB%BA-%E6%97%A0%E6%9E%84%E5%BB%BA%E6%AD%A5%E9%AA%A4-green?style=plastic">
-  <a href="https://github.com/MacroYing/macroying.cn/blob/main/api/comment.php"><img alt="Comment API" src="https://img.shields.io/badge/%E7%95%99%E8%A8%80%E6%8E%A5%E5%8F%A3-PHP%20%E4%BA%91%E5%87%BD%E6%95%B0-purple?style=plastic&logo=php"></a>
-  <img alt="Fonts" src="https://img.shields.io/badge/%E5%AD%97%E4%BD%93-%E8%87%AA%E6%89%98%E7%AE%A1-lightgrey?style=plastic">
-  <a href="https://host.retiehe.com"><img alt="Hosting" src="https://img.shields.io/badge/%E6%89%98%E7%AE%A1-%E7%83%AD%E9%93%81%E7%9B%92%20%E8%87%AA%E5%8A%A8%E9%83%A8%E7%BD%B2-orange?style=plastic"></a>
-  <a href="https://macroying.cn"><img alt="Domain" src="https://img.shields.io/badge/%E5%9F%9F%E5%90%8D-macroying.cn-blue?style=plastic"></a>
-</p>
-<p align="center">
-  <a href="https://github.com/MacroYing/macroying.cn"><img alt="Top language" src="https://img.shields.io/github/languages/top/MacroYing/macroying.cn?style=plastic&label=%E4%B8%BB%E8%AF%AD%E8%A8%80"></a>
-  <a href="https://github.com/MacroYing/macroying.cn"><img alt="Languages" src="https://img.shields.io/github/languages/count/MacroYing/macroying.cn?style=plastic&label=%E8%AF%AD%E8%A8%80%E6%95%B0"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/graphs/commit-activity"><img alt="Commits/year" src="https://img.shields.io/github/commit-activity/y/MacroYing/macroying.cn?style=plastic&logo=git&label=%E5%B9%B4%E6%8F%90%E4%BA%A4"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/issues"><img alt="Issues" src="https://img.shields.io/github/issues/MacroYing/macroying.cn?style=plastic&label=%E8%AE%AE%E9%A2%98&color=orange"></a>
-  <a href="https://github.com/MacroYing/macroying.cn/pulls"><img alt="PRs" src="https://img.shields.io/github/issues-pr/MacroYing/macroying.cn?style=plastic&label=%E6%8B%89%E5%8F%96%E8%AF%B7%E6%B1%82&color=orange"></a>
+  <a href="https://macroying.cn"><img alt="Live site" src="https://img.shields.io/badge/Live-macroying.cn-059669?style=flat-square&labelColor=0d1117&logo=googlechrome&logoColor=white"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/actions/workflows/deploy.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/MacroYing/macroying.cn/deploy.yml?style=flat-square&labelColor=0d1117&color=059669&label=Deploy&branch=main"></a>
+  <a href="https://macroying.cn"><img alt="Comments" src="https://img.shields.io/badge/dynamic/json?style=flat-square&url=https%3A%2F%2Fraw.githubusercontent.com%2FMacroYing%2Fmacroying.cn%2Fmain%2Fdata%2Fcomments.json&query=%24.comments.length&labelColor=0d1117&color=059669&label=Comments&cacheSeconds=300"></a>
+  <a href="https://github.com/MacroYing/macroying.cn/blob/main/api/comment.php"><img alt="Comment API" src="https://img.shields.io/badge/API-PHP-777bb4?style=flat-square&labelColor=0d1117&logo=php&logoColor=white"></a>
 </p>
 
 MacroYing 的个人站点 —— **只送大脑。**
