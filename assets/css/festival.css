@@ -1,0 +1,587 @@
+/* ==========================================================================
+   Festival page — 节日
+   The three.js tree sits directly on the page background, the two actions
+   below it, and the two dialogs (all blessings / three-step submit). The
+   dialogs reuse the message-wall shell from wall.css; everything else lives here.
+   ========================================================================== */
+
+.page-festival {
+  padding-bottom: clamp(24px, 4vw, 56px);
+}
+
+.festival-page {
+  width: min(920px, 100%);
+  margin-inline: auto;
+  padding-bottom: clamp(48px, 7vw, 96px);
+}
+
+/* page-enter 的 fill-mode 会在动画结束后留下一个恒等 transform，
+   这会让里面 position: fixed 的弹窗改以 .festival-page 为包含块，
+   页面滚动过后弹窗就跟着错位。入场结束后不再保留 transform。 */
+.festival-page.page-enter {
+  animation-fill-mode: backwards;
+}
+
+/* ---------- Tree (sits directly on the page background) ---------- */
+
+.festival-tree {
+  position: relative;
+}
+
+.festival-tree__view {
+  position: relative;
+  height: clamp(430px, 62vh, 640px);
+}
+
+/* 左上角的「圣诞节」标题，落在树冠左侧的留白里 */
+.festival-title {
+  position: absolute;
+  top: clamp(6px, 3.5%, 24px);
+  left: clamp(4px, 2vw, 24px);
+  z-index: 3;
+  margin: 0;
+  font-size: clamp(24px, 3.6vw, 38px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-strong);
+  pointer-events: none;
+}
+
+.festival-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 横向拖动转树，竖向滑动仍然滚动页面。 */
+  touch-action: pan-y;
+  cursor: grab;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.festival-canvas:active {
+  cursor: grabbing;
+}
+
+.festival-canvas[hidden],
+.festival-fallback[hidden],
+.festival-tip[hidden] {
+  display: none;
+}
+
+.festival-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.festival-reset {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  color: var(--muted);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease),
+    transform 0.3s var(--ease-spring);
+}
+
+.festival-reset:hover {
+  background: var(--surface);
+  color: var(--text);
+  transform: rotate(-30deg);
+}
+
+.festival-reset[hidden] {
+  display: none;
+}
+
+/* The blessing that was just picked on the tree. */
+.festival-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(420px, calc(100% - 28px));
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+  animation: festival-tip-in 0.45s var(--ease-spring) both;
+}
+
+@keyframes festival-tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.festival-tip__thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.festival-tip__thumb[hidden] {
+  display: none;
+}
+
+.festival-tip__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.festival-tip__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.festival-tip__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.festival-tip__meta > span:first-child {
+  color: var(--muted);
+}
+
+.festival-tip__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--muted);
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.festival-tip__close:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.festival-caption {
+  margin: 14px 2px 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+.festival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* ---------- All blessings list ---------- */
+
+.festival-msg__thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.festival-msg__thumb--empty,
+.festival-gift__thumb--empty {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--faint);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.festival-msg__gift {
+  font-size: 11.5px;
+}
+
+.festival-msg__find {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.6;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+
+.festival-msg__find:hover {
+  background: var(--fill);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.wall-sort__icon.is-asc {
+  transform: rotate(180deg);
+}
+
+/* ---------- Submit dialog: steps ---------- */
+
+.festival-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 12px 26px 0;
+  list-style: none;
+}
+
+.festival-steps__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--faint);
+  transition: color 0.25s var(--ease);
+}
+
+.festival-steps__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease),
+    color 0.25s var(--ease);
+}
+
+.festival-steps__item.is-active {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.festival-steps__item.is-active .festival-steps__num {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.festival-steps__item.is-done {
+  color: var(--muted);
+}
+
+.festival-steps__item.is-done .festival-steps__num {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.festival-step[hidden] {
+  display: none;
+}
+
+.festival-step__lead {
+  margin: 4px 2px 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.festival-gifts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.festival-gift {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease),
+    transform 0.3s var(--ease-spring), box-shadow 0.25s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.festival-gift:hover {
+  background: var(--fill);
+  transform: translateY(-1px);
+}
+
+.festival-gift:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.festival-gift[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.festival-gift__thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.festival-gift__name {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.festival-gift__blurb {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* The gift picked in step one, shown again while the message is written. */
+.festival-chosen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.festival-chosen__thumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.festival-chosen__thumb[hidden] {
+  display: none;
+}
+
+.festival-chosen__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.festival-chosen__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.festival-chosen__blurb {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.festival-chosen__change {
+  flex: none;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  transition: background-color 0.25s var(--ease);
+}
+
+.festival-chosen__change:hover {
+  background: var(--fill);
+}
+
+/* Step three */
+.festival-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 8px 10px;
+  text-align: center;
+}
+
+.festival-done__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green);
+  animation: festival-pop 0.6s var(--ease-spring) both;
+}
+
+.festival-done__icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+@keyframes festival-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.festival-done__title {
+  margin: 10px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+.festival-done__text {
+  max-width: 30em;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.festival-done__gift {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.festival-done__gift img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.festival-done__gift img[hidden] {
+  display: none;
+}
+
+.festival-compose .wall-compose__actions [hidden],
+.festival-compose .wall-compose__warn[hidden] {
+  display: none;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 719px) {
+  /* 手机上不滚动就能看到两个按钮：树的高度吃掉「视口高度 − 顶栏和按钮」剩下的部分，
+     矮屏不再被 400px 的下限顶出屏幕。 */
+  .festival-tree__view {
+    height: clamp(260px, calc(100dvh - 190px), 500px);
+  }
+
+  .festival-steps {
+    padding-inline: 18px;
+  }
+
+  .festival-gift__thumb {
+    width: 60px;
+    height: 60px;
+  }
+
+  .festival-gift__blurb {
+    font-size: 11.5px;
+  }
+
+  .festival-msg__thumb {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .festival-steps {
+    gap: 4px 12px;
+  }
+
+  .festival-steps__item {
+    font-size: 12.5px;
+  }
+
+  .festival-gift {
+    padding: 10px 4px 9px;
+  }
+
+  .festival-gift__thumb {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festival-tip,
+  .festival-done__icon {
+    animation: none;
+  }
+}

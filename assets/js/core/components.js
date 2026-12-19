@@ -25,6 +25,7 @@ const NAV_TABS = [
   { page: "home", label: "首页", href: "index.html" },
   { page: "status", label: "状态", href: "status.html" },
   { page: "about", label: "关于", href: "about.html" },
+  { page: "festival", label: "节日", href: "festival.html" },
 ];
 
 /* `icon` files live in assets/img/sites/. `color` + `initials` are the reliable

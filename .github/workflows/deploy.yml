@@ -24,6 +24,12 @@ jobs:
           COMMENTS_URL: https://macroying.cn/api/comment.php
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Sync live blessings to data/blessing.json
+        run: deno run -A tools/sync-blessings.ts
+        env:
+          BLESSINGS_URL: https://macroying.cn/api/blessing.php
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Deploy to Retinbox Web Hosting
         run: deno -Ar https://host.retiehe.com/cli deploy
         env:

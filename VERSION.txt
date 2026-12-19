@@ -1,6 +1,6 @@
 MacroYing Site
-版本：v0.4.0
-构建日期：2026-11-28
+版本：v0.4.1
+构建日期：2026-12-19
 站点上线日期：2026-11-08
 
 解压后把以下内容上传到网站根目录即可运行（目录结构保持不变）：
@@ -8,10 +8,13 @@ MacroYing Site
   index.html
   status.html
   about.html
+  festival.html
   404.html
   changelog.json
   data/photos.json
+  data/blessing.json   （祝福数据，随包上传；部署前由同步脚本拉取线上最新内容）
   api/comment.php      （留言云函数：读取与写入留言）
+  api/blessing.php     （祝福云函数：读取与写入祝福）
   assets/              （css / js / fonts / img / audio 全部）
 
 不需要上传（本包中也不包含）：
@@ -21,8 +24,8 @@ MacroYing Site
   以及根目录的原始图片、原始音频。
 
 上传后快速自检：
-  1. 打开 about.html → “当前版本”应为 v0.4.0，构建日期 2026-11-28，
-     更新日志应有 v0.4.0 / v0.3.3 / v0.3.2 / v0.3.1 / v0.3.0 / v0.2.0 / v0.1.1 / v0.1.0 八条记录。
+  1. 打开 about.html → “当前版本”应为 v0.4.1，构建日期 2026-12-19，
+     更新日志应有 v0.4.1 / v0.4.0 / v0.3.3 / v0.3.2 / v0.3.1 / v0.3.0 / v0.2.0 / v0.1.1 / v0.1.0 九条记录。
   2. 首页留言墙应能读取 data/comments.json（仅 is_displayed 不为 false 的留言）。
   3. 点击首页「提交留言」应弹出窗口，可填写名称与内容、切换“要求展示在首页”，
      点「预览」会在其上方叠加预览窗口；提交后自动打开「所有留言」并高亮新留言。
@@ -42,6 +45,16 @@ MacroYing Site
  13. 切换暗色/亮色模式时，整页应同步淡入淡出完成换色，不应瞬间跳变或组件先后变色。
  14. 首页留言墙标题右侧的「共 N 条」应与「所有留言」的总数一致。
  15. 从页面顶部向下滚动时，底部导航的播放键应从右侧连贯移动到专辑封面上，不应突然消失/出现。
+ 16. 顶部导航应有四项：首页 / 状态 / 关于 / 节日；打开 festival.html 应显示一棵可拖动环视、
+     可缩放、点击礼物能读到祝福的圣诞树，页面底部有「查看祝福」与「提交祝福」两个按钮。
+ 17. 「提交祝福」应分三步：选择礼物（九种）、填写祝福者名称与祝福内容、提交成功提示；
+     提交后祝福写入 data/blessing.json，「查看祝福」与树上都能看到它。
+
+祝福相关注意事项：
+  · 提交祝福需要 api/blessing.php 可写 data/blessing.json；若提示写入失败，
+    请确认服务器上 data/ 目录对 PHP 进程可写。
+  · 祝福数据文件结构：{ "blessings": [ { "gift": "", "name": "", "content": "", "date": "" } ] }
+    其中 gift 是礼物标识（switch / deepseek / redpacket / hat / book / apple / coffee / chocolate / snowflake）。
 
 留言相关注意事项：
   · 提交留言需要 api/comment.php 可写 data/comments.json；若提示写入失败，

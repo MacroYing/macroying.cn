@@ -30,7 +30,7 @@ MacroYing 的个人站点 —— **只送大脑。**
 原生 HTML + CSS + ES Modules 写的静态站：没有构建步骤、没有框架、没有外部 CDN，
 字体、图片、音频全部自托管，国内可直接访问。
 
-当前版本 **v0.4.0**（构建日期 2026-11-28）。本仓库是从线上站点
+当前版本 **v0.4.1**（构建日期 2026-12-19）。本仓库是从线上站点
 <https://macroying.cn> 抓取归档的源码，抓取范围、改动与缺口见 [MIRROR-NOTES.md](MIRROR-NOTES.md)。
 
 ## 页面
@@ -40,16 +40,18 @@ MacroYing 的个人站点 —— **只送大脑。**
 | 首页 | `index.html` | 全屏点阵屏 → 个人资料 → 作品集 → 留言墙 → Outro |
 | 关于 | `about.html` | 版本信息、赞助、偏好设置、更新日志 |
 | 状态 | `status.html` | 站主状态，点阵屏 + 头像 |
+| 节日 | `festival.html` | 圣诞树（three.js 三渲二）、查看祝福、三步提交祝福 |
 | 404 | `404.html` | 独立错误页 |
 
 ## 目录结构
 
 ```
 .
-├─ index.html / about.html / status.html / 404.html
+├─ index.html / about.html / status.html / festival.html / 404.html
 ├─ changelog.json          更新日志数据（新增 / 改动 / 优化 / 修复 四类标签）
 ├─ data/
 │  ├─ comments.json        留言墙数据（静态回退用）
+│  ├─ blessing.json        节日祝福数据
 │  └─ photos.json          照片墙数据（5 张）
 ├─ assets/
 │  ├─ css/                 设计令牌、基础样式、导航、页脚与各模块样式（20 个）
@@ -57,16 +59,19 @@ MacroYing 的个人站点 —— **只送大脑。**
 │  │  ├─ boot.js           全站启动入口（主题 → 导航/页脚 → 光标 → 终端 → 页面模块）
 │  │  ├─ core/             主题、音频、图标、Toast、点阵引擎、终端、光标、捐赠、Markdown（13 个）
 │  │  ├─ home/             首页各区块模块（hero / profile / works / wall / dock，5 个）
-│  │  └─ pages/            各页面入口模块（home / about / status / 404，4 个）
+│  │  ├─ festival/         节日页的圣诞树场景与礼物模型（2 个）
+│  │  ├─ vendor/           three.js（r160，本地自托管）
+│  │  └─ pages/            各页面入口模块（home / about / status / festival / 404，5 个）
 │  ├─ fonts/               自托管字体（Montserrat / Sarasa Gothic SC ×4 字重 / JetBrains Mono）
 │  ├─ img/                 头像、OG 图、网站图标、照片墙、作品、站点图标、赞助码
 │  └─ audio/bgm.mp3        背景音乐
-├─ api/                    留言云函数（源码未归档，见 MIRROR-NOTES.md）
+├─ api/                    留言与祝福云函数（comment.php / blessing.php）
 ├─ docs/readme.rendered.html   线上站点 README 的渲染存档
 ├─ tools/
 │  ├─ build_fonts.py       重新生成更纱黑体 SC 子集（通用规范汉字表 + GB2312）
 │  ├─ fonts/subset-chars.txt   子集用字表
-│  └─ sync-comments.ts     部署前同步线上留言
+│  ├─ sync-comments.ts     部署前同步线上留言
+│  └─ sync-blessings.ts    部署前同步线上祝福
 └─ VERSION.txt             版本与部署自检清单
 ```
 
