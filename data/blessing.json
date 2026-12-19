@@ -1,3 +1,10 @@
 {
-    "blessings": []
+    "blessings": [
+        {
+            "gift": "apple",
+            "name": "Money",
+            "content": "Happy Christmas!",
+            "date": "2026-12-19"
+        }
+    ]
 }

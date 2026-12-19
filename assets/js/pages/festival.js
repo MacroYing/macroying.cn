@@ -692,7 +692,8 @@ export async function init() {
 
   on($("[data-open-list]"), "click", () => {
     renderList();
-    openOverlay(listModal, searchInput);
+    // 只把焦点放到窗口本身，不落到搜索框：手机上打开窗口不该直接弹键盘
+    openOverlay(listModal);
   });
   on($("[data-open-compose]"), "click", () => {
     resetCompose();
