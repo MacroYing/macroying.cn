@@ -5,6 +5,18 @@
             "name": "Money",
             "content": "Happy Christmas!",
             "date": "2026-12-19"
+        },
+        {
+            "gift": "apple",
+            "name": "cyt",
+            "content": "圣诞快乐，希望你考上理想的大学，理想都能实现",
+            "date": "2026-12-19"
+        },
+        {
+            "gift": "chocolate",
+            "name": "胡诗睿",
+            "content": "愿你身体健康，学业有成",
+            "date": "2026-12-19"
         }
     ]
 }
