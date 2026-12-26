@@ -2,8 +2,8 @@
 export const SITE = {
   name: "MacroYing Site",
   author: "MacroYing",
-  version: "0.4.1",
-  buildDate: "2026-12-19",
+  version: "0.4.2",
+  buildDate: "2026-12-26",
   title: "只送大脑。 - I'm MacroYing",
   motto: "Send cerebra only.",
   repo: "https://git.rivulet.org.cn/MacroYing",

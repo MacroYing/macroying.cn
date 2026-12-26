@@ -25,7 +25,6 @@ const NAV_TABS = [
   { page: "home", label: "首页", href: "index.html" },
   { page: "status", label: "状态", href: "status.html" },
   { page: "about", label: "关于", href: "about.html" },
-  { page: "festival", label: "节日", href: "festival.html" },
 ];
 
 /* `icon` files live in assets/img/sites/. `color` + `initials` are the reliable
@@ -133,10 +132,9 @@ function veilMarkup() {
   // kill the blur in Chromium-based browsers, which is exactly what used to
   // happen when the parent .nav-veil carried mask + opacity.
   return `
-    <span class="nav-veil__layer" style="--blur: 4px; --fade: 100%"></span>
-    <span class="nav-veil__layer" style="--blur: 9px; --fade: 82%"></span>
-    <span class="nav-veil__layer" style="--blur: 17px; --fade: 58%"></span>
-    <span class="nav-veil__layer" style="--blur: 30px; --fade: 36%"></span>
+    <span class="nav-veil__layer" style="--blur: 3px; --fade: 100%"></span>
+    <span class="nav-veil__layer" style="--blur: 7px; --fade: 70%"></span>
+    <span class="nav-veil__layer" style="--blur: 12px; --fade: 42%"></span>
     <span class="nav-veil__tint"></span>
   `;
 }
